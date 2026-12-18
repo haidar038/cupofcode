@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import type { ImageMetadata } from "astro";
 import { DEFAULT_OG_IMAGE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_URL, SITE_TITLE, TWITTER_HANDLE } from "../consts";
+import { canonicalPath } from "../lib/seo";
 
 interface Props {
     title: string;
@@ -13,7 +14,8 @@ interface Props {
     robots?: string;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || SITE_URL);
+// Tanpa trailing slash, sama dengan URL di sitemap dan tautan internal.
+const canonicalURL = new URL(canonicalPath(Astro.url.pathname), Astro.site || SITE_URL);
 
 const { title, description, image = DEFAULT_OG_IMAGE, imageWidth = OG_IMAGE_WIDTH, imageHeight = OG_IMAGE_HEIGHT, type = "website", robots } = Astro.props;
 const imageSrc = typeof image === "string" ? image : image.src;

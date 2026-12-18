@@ -1,5 +1,6 @@
 ---
 import { SITE_URL } from "../consts";
+import { canonicalPath } from "../lib/seo";
 
 interface Props {
     items: { label: string; href?: string }[];
@@ -7,7 +8,7 @@ interface Props {
 
 const { items } = Astro.props;
 
-const currentUrl = new URL(Astro.url.pathname, SITE_URL).href;
+const currentUrl = new URL(canonicalPath(Astro.url.pathname), SITE_URL).href;
 
 const crumbs = [
     { name: "Beranda", url: new URL("/", SITE_URL).href },

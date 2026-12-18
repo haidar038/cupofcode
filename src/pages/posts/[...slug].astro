@@ -7,7 +7,7 @@ import PostBaseLayout from "../../layouts/PostBaseLayout.astro";
 import AuthorAvatar from "../../assets/coc-emblem.svg";
 import FeaturedImage from "../../assets/blog-placeholder-1.jpg";
 import { SITE_TITLE, SITE_URL } from "../../consts";
-import { AUTHOR_BIO, AUTHOR_ID, AUTHOR_NAME, AUTHOR_ROLE, AUTHOR_URL, ORGANIZATION_ID, resolveOgImage } from "../../lib/seo";
+import { AUTHOR_BIO, AUTHOR_ID, AUTHOR_NAME, AUTHOR_ROLE, AUTHOR_URL, ORGANIZATION_ID, canonicalUrl, resolveOgImage } from "../../lib/seo";
 import { Clock, ImageIcon } from "@lucide/astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import FloatingDock from "../../components/ui/FloatingDock.tsx";
@@ -65,7 +65,7 @@ const relatedWithCategories = await Promise.all(
 );
 
 const abs = (u: string) => new URL(u, SITE_URL).href;
-const pageUrl = abs(Astro.url.pathname);
+const pageUrl = canonicalUrl(Astro.url.pathname);
 const ogImage = resolveOgImage(post.data);
 const formattedDate = post.data.publishDate
     ? new Intl.DateTimeFormat("id-ID", {
