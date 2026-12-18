@@ -10,7 +10,8 @@ Disallow: /keystatic/
 Disallow: /keystatic
 Disallow: /api/
 Disallow: /api
-Disallow: /_astro/
+# Jangan blokir /_astro/: isinya CSS, JS, dan gambar hasil optimasi Astro.
+# Googlebot butuh file ini untuk merender halaman dan mengindeks gambar.
 
 # Block SEO scraper bots (membebani server, tidak ada value tambah)
 User-agent: AhrefsBot

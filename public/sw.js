@@ -1,4 +1,5 @@
-const CACHE = "cupofcode-v3";
+// Naikkan versi untuk membuang cache lama (v3 sempat menyimpan respons /api/*).
+const CACHE = "cupofcode-v4";
 
 const ASSETS = [
   "/",
@@ -21,7 +22,7 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(ASSETS).catch(() => {});
-    })()
+    })(),
   );
   self.skipWaiting();
 });
@@ -30,9 +31,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)),
       );
-    })
+    }),
   );
   self.clients.claim();
 });
@@ -44,6 +45,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   // Hanya tangani request same-origin; biarkan cross-origin (font/analytics/dll) lewat.
   if (url.origin !== self.location.origin) return;
+  // API & CMS selalu langsung ke network: respons dinamis tidak boleh
+  // tersangkut di cache-first (mis. /api/catalog untuk filter beranda).
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/keystatic"))
+    return;
 
   // Deteksi navigasi (HTML): via mode atau header Accept.
   const isNavigation =
@@ -60,8 +65,8 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match("/"))
-        )
+          caches.match(request).then((cached) => cached || caches.match("/")),
+        ),
     );
     return;
   }
@@ -79,6 +84,6 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
       );
-    })
+    }),
   );
 });

@@ -69,7 +69,8 @@ export function normalizeBodyHeadings(body: string): string {
     }
     if (inFence) continue;
     const match = line.match(HEADING_RE);
-    if (match) headings.push({ line: i, level: match[1].length, text: match[2].trim() });
+    if (match)
+      headings.push({ line: i, level: match[1].length, text: match[2].trim() });
   }
 
   if (headings.length === 0) return body;
@@ -77,7 +78,10 @@ export function normalizeBodyHeadings(body: string): string {
   // The stored title: a `#` heading that opens the body (only blank lines and
   // HTML comments before it). It duplicates the page <h1>, so it is dropped.
   const title = headings[0];
-  const prefix = lines.slice(0, title.line).join("\n").replace(HTML_COMMENT_RE, "");
+  const prefix = lines
+    .slice(0, title.line)
+    .join("\n")
+    .replace(HTML_COMMENT_RE, "");
   const isStoredTitle = title.level === 1 && prefix.trim() === "";
   const remaining = isStoredTitle ? headings.slice(1) : headings;
 
@@ -207,6 +211,33 @@ export function slugify(text: string): string {
     .replace(/-+/g, "-");
 }
 
+export type Slugger = (text: string) => string;
+
+/**
+ * Per-document slug generator: repeated headings get `-2`, `-3`, … so every
+ * anchor is unique. Use one instance for the table of contents and one for the
+ * render of the same body; both walk the headings in document order, so they
+ * produce identical anchors.
+ */
+export function createSlugger(): Slugger {
+  const counts = new Map<string, number>();
+  const used = new Set<string>();
+  return (text) => {
+    const base = slugify(text);
+    let slug = base;
+    let n = counts.get(base) ?? 0;
+    if (used.has(slug)) {
+      do {
+        n += 1;
+        slug = `${base}-${n + 1}`;
+      } while (used.has(slug));
+    }
+    counts.set(base, n);
+    used.add(slug);
+    return slug;
+  };
+}
+
 /**
  * Extract headings from a *normalized* body (for table of contents), using the
  * final heading levels produced by `normalizeBodyHeadings`. Skipping the
@@ -214,7 +245,7 @@ export function slugify(text: string): string {
  */
 export function extractHeadings(body: string): Heading[] {
   const headings: Heading[] = [];
-  const seen = new Map<string, number>();
+  const slug = createSlugger();
   // Skip lines inside fenced code blocks so `# comments` in bash/js snippets
   // are never mistaken for markdown headings.
   let inFence = false;
@@ -227,13 +258,10 @@ export function extractHeadings(body: string): Heading[] {
     const match = line.match(HEADING_RE);
     if (!match) continue;
     const text = match[2].trim();
-    const base = slugify(text);
-    const count = seen.get(base) ?? 0;
-    seen.set(base, count + 1);
     headings.push({
       depth: Math.min(6, match[1].length),
       text,
-      slug: count === 0 ? base : `${base}-${count + 1}`,
+      slug: slug(text),
     });
   }
   return headings;
@@ -250,6 +278,19 @@ const escapeHtml = (s: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+/**
+ * Only allow relative URLs and known-safe schemes in `href` / `src`, so a
+ * `[x](javascript:...)` in content can never become a clickable script URL.
+ * Input is already HTML-escaped, so entity tricks stay literal text.
+ */
+const SAFE_SCHEMES = new Set(["http", "https", "mailto", "tel"]);
+export function safeUrl(url: string): string {
+  // Browsers ignore control characters and whitespace inside the scheme.
+  const compact = url.replace(/[\u0000-\u0020]/g, "");
+  const scheme = compact.match(/^([a-z][a-z0-9+.-]*):/i)?.[1].toLowerCase();
+  return scheme && !SAFE_SCHEMES.has(scheme) ? "#" : url;
+}
+
 /** Apply inline markdown (images, links, `code`, **bold**, *italic*) to escaped text. */
 function inline(raw: string): string {
   let html = escapeHtml(raw.trim());
@@ -257,7 +298,8 @@ function inline(raw: string): string {
   // Images first (they share the [label](url) shape with links).
   html = html.replace(
     /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g,
-    '<img src="$2" alt="$1" loading="lazy" />',
+    (_m, alt: string, src: string) =>
+      `<img src="${safeUrl(src)}" alt="${alt}" loading="lazy" />`,
   );
 
   // Inline code first: park the content in placeholders so bold/italic/link
@@ -276,7 +318,8 @@ function inline(raw: string): string {
   html = html.replace(/(?<!\w)_([^_\s][^_]*)_(?!\w)/g, "<em>$1</em>");
   html = html.replace(
     /\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g,
-    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+    (_m, label: string, href: string) =>
+      `<a href="${safeUrl(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`,
   );
 
   html = html.replace(/\u0000(\d+)\u0000/g, (_m, idx) => {
@@ -364,7 +407,9 @@ function renderTable(lines: string[]): string {
     cells.map((cell) => `<${tag}>${inline(cell)}</${tag}>`).join("");
 
   const head =
-    header.length > 0 ? `<thead><tr>${renderCells(header, "th")}</tr></thead>` : "";
+    header.length > 0
+      ? `<thead><tr>${renderCells(header, "th")}</tr></thead>`
+      : "";
   const body =
     bodyRows.length > 0
       ? `<tbody>${bodyRows
@@ -379,7 +424,7 @@ function renderTable(lines: string[]): string {
 /* Blocks                                                              */
 /* ------------------------------------------------------------------ */
 
-function renderBlock(lines: string[]): string {
+function renderBlock(lines: string[], slug: Slugger): string {
   const first = lines[0];
 
   if (/^---+$/.test(first) || /^\*\*\*+$/.test(first)) return "<hr />";
@@ -390,7 +435,7 @@ function renderBlock(lines: string[]): string {
     // body from ever emitting an h1 even on unnormalized input.
     const level = Math.min(6, Math.max(2, heading[1].length));
     const text = heading[2].trim();
-    const id = slugify(text);
+    const id = slug(text);
     return `<h${level} id="${id}">${inline(text)}</h${level}>`;
   }
 
@@ -409,8 +454,15 @@ function renderBlock(lines: string[]): string {
 /**
  * Render a prose segment into safe HTML. Heading levels are used as-is, so the
  * segment must come from a body passed through `normalizeBodyHeadings`.
+ *
+ * A body split into several prose segments must share one `slug` instance
+ * across all `renderProse` calls, otherwise repeated headings in different
+ * segments get the same id and drift from the table of contents.
  */
-export function renderProse(markdown: string): string {
+export function renderProse(
+  markdown: string,
+  slug: Slugger = createSlugger(),
+): string {
   // Drop HTML comments (e.g. leftover duplicated frontmatter blocks) so they
   // never leak into the rendered prose.
   const cleaned = markdown.replace(/<!--[\s\S]*?-->/g, "");
@@ -447,7 +499,12 @@ export function renderProse(markdown: string): string {
       continue;
     }
     const type = classify(trimmed);
-    if (currentType === null || type !== currentType || type === "heading" || type === "hr") {
+    if (
+      currentType === null ||
+      type !== currentType ||
+      type === "heading" ||
+      type === "hr"
+    ) {
       flush();
       currentType = type;
     }
@@ -455,7 +512,7 @@ export function renderProse(markdown: string): string {
   }
   flush();
 
-  return blocks.map((block) => renderBlock(block)).join("\n");
+  return blocks.map((block) => renderBlock(block, slug)).join("\n");
 }
 
 /* ------------------------------------------------------------------ */
@@ -479,7 +536,9 @@ export function linkCitations(html: string): string {
   // Split into tags / code blocks (left alone) and text runs (processed).
   const tokens = html.split(/(<pre[\s\S]*?<\/pre>|<[^>]+>)/g);
   const isRefMarker = (i: number): RegExpMatchArray | null =>
-    tokens[i - 1] === "<strong>" ? (tokens[i].match(/^\[(\d+)\]\s*([\s\S]*)$/) ?? null) : null;
+    tokens[i - 1] === "<strong>"
+      ? (tokens[i].match(/^\[(\d+)\]\s*([\s\S]*)$/) ?? null)
+      : null;
 
   // Pass 1: collect references (N -> title).
   const refs = new Map<string, string>();
@@ -501,7 +560,11 @@ export function linkCitations(html: string): string {
   }
 
   const escAttr = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   const seen = new Set<string>();
 
   // Pass 3: rewrite.
@@ -512,7 +575,8 @@ export function linkCitations(html: string): string {
       const n = marker[1];
       tokens[i - 1] = `<strong id="ref-${n}">`;
       if (cited.has(n)) {
-        tokens[i] = `${tokens[i]} <a class="cite-back" href="#cite-${n}" aria-label="Kembali ke sitasi ${n}" title="Kembali ke teks">↩</a>`;
+        tokens[i] =
+          `${tokens[i]} <a class="cite-back" href="#cite-${n}" aria-label="Kembali ke sitasi ${n}" title="Kembali ke teks">↩</a>`;
       }
       continue;
     }

@@ -10,7 +10,7 @@ import Breadcrumb from "../../components/Breadcrumb.astro";
 import BackToTop from "../../components/ui/BackToTop.tsx";
 import CodeBlock from "../../components/ui/CodeBlock.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
-import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings } from "../../lib/markdown";
+import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, createSlugger } from "../../lib/markdown";
 import { AUTHOR_ID, AUTHOR_NAME, ORGANIZATION_ID, resolveOgImage } from "../../lib/seo";
 
 export async function getStaticPaths() {
@@ -27,6 +27,8 @@ const { snippet } = Astro.props;
 const body = normalizeBodyHeadings(snippet.body || "");
 const bodySegments = splitBody(body);
 const toc = extractHeadings(body).filter((h) => h.depth === 2);
+// Shared across all prose segments so heading ids stay unique and match the TOC.
+const headingSlug = createSlugger();
 
 const langColors: Record<string, string> = {
     typescript: "border-blue-200 bg-blue-50 text-blue-700",
@@ -111,7 +113,7 @@ const snippetLd = {
                 <div class="prose-coc">
                     {
                         bodySegments.map((segment) =>
-                            segment.type === "code" ? <CodeBlock code={segment.code} language={segment.lang} label={segment.label} /> : <div set:html={renderProse(segment.markdown)} />,
+                            segment.type === "code" ? <CodeBlock code={segment.code} language={segment.lang} label={segment.label} /> : <div set:html={renderProse(segment.markdown, headingSlug)} />,
                         )
                     }
                 </div>

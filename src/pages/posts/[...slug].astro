@@ -14,7 +14,7 @@ import FloatingDock from "../../components/ui/FloatingDock.tsx";
 import ScrollAnimations from "../../components/ScrollAnimations.astro";
 import CodeBlock from "../../components/ui/CodeBlock.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
-import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, linkCitations, type CodeSegment } from "../../lib/markdown";
+import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, linkCitations, createSlugger, type CodeSegment } from "../../lib/markdown";
 
 export async function getStaticPaths() {
     const posts = await getPublishedPosts();
@@ -39,7 +39,10 @@ const bodySegments = splitBody(body);
 // segment boundaries; code blocks ride along as placeholders and are
 // swapped back to CodeBlock components when rendering below.
 const CODE_PH = (i: number) => `\u0000CODE${i}\u0000`;
-const articleHtml = linkCitations(bodySegments.map((s, i) => (s.type === "code" ? CODE_PH(i) : renderProse(s.markdown))).join("\n"));
+// One slugger for the whole body so repeated headings get unique ids that
+// match the table of contents.
+const headingSlug = createSlugger();
+const articleHtml = linkCitations(bodySegments.map((s, i) => (s.type === "code" ? CODE_PH(i) : renderProse(s.markdown, headingSlug))).join("\n"));
 const articleParts = articleHtml
     .split(/\u0000CODE(\d+)\u0000/)
     .map((part, pi) => (pi % 2 === 0 ? { kind: "prose" as const, html: part } : { kind: "code" as const, seg: bodySegments[Number(part)] as CodeSegment }));

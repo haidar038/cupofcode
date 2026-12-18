@@ -11,7 +11,7 @@ import CodeBlock from "../../components/ui/CodeBlock.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import PromptFiller from "../../components/digital-assets/PromptFiller.tsx";
 import GemsViewer from "../../components/digital-assets/GemsViewer.astro";
-import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, type CodeSegment } from "../../lib/markdown";
+import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, createSlugger, type CodeSegment } from "../../lib/markdown";
 import { AUTHOR_ID, AUTHOR_NAME, ORGANIZATION_ID, resolveOgImage } from "../../lib/seo";
 
 export async function getStaticPaths() {
@@ -35,6 +35,8 @@ const assetBody = normalizeBodyHeadings(asset.body || "");
 const segments = splitBody(assetBody);
 const codeSegments = segments.filter((s): s is CodeSegment => s.type === "code");
 const toc = extractHeadings(assetBody).filter((h) => h.depth === 2);
+// Shared across all prose segments so heading ids stay unique and match the TOC.
+const headingSlug = createSlugger();
 
 // -- Asset-specific payloads --
 let promptTemplate = "";
@@ -199,7 +201,7 @@ const assetLd = {
             return (
               <div
                 class="prose-coc"
-                set:html={renderProse(segment.markdown)}
+                set:html={renderProse(segment.markdown, headingSlug)}
               />
             );
           })

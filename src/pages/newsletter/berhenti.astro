@@ -1,0 +1,83 @@
+---
+// Unsubscribe link from every newsletter email. GET only shows a confirm
+// button; the actual unsubscribe happens on POST, so link scanners in mail
+// clients that prefetch URLs cannot unsubscribe anyone by accident.
+export const prerender = false;
+import * as Sentry from "@sentry/astro";
+import { ArrowLeft } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_TITLE } from "../../consts";
+import { getNewsletterConfig, unsubscribeContact, verifyToken } from "../../lib/newsletter";
+
+type Status = "ask" | "done" | "invalid" | "error" | "mock";
+let status: Status = "invalid";
+
+try {
+    const config = getNewsletterConfig();
+    if (!config) {
+        status = "mock";
+    } else {
+        const email = await verifyToken(Astro.url.searchParams.get("token"), "unsubscribe", config.secret);
+        if (email) {
+            if (Astro.request.method === "POST") {
+                await unsubscribeContact(config, email);
+                status = "done";
+            } else {
+                status = "ask";
+            }
+        }
+    }
+} catch (err) {
+    console.error("[Newsletter] Unsubscribe failed:", err);
+    Sentry.captureException(err);
+    status = "error";
+}
+
+if (status === "invalid") Astro.response.status = 400;
+if (status === "error") Astro.response.status = 500;
+Astro.response.headers.set("Cache-Control", "no-store");
+
+const copy: Record<Status, { title: string; body: string }> = {
+    ask: {
+        title: "Berhenti berlangganan?",
+        body: "Kamu tidak akan menerima newsletter Cup of Code lagi. Kamu bisa berlangganan ulang kapan saja.",
+    },
+    done: {
+        title: "Kamu sudah berhenti berlangganan",
+        body: "Email kamu tidak akan menerima newsletter Cup of Code lagi.",
+    },
+    invalid: {
+        title: "Tautan tidak valid",
+        body: "Gunakan tautan berhenti berlangganan dari email newsletter terbaru kamu.",
+    },
+    error: {
+        title: "Terjadi kesalahan",
+        body: "Permintaan belum bisa diproses. Coba lagi beberapa saat lagi.",
+    },
+    mock: {
+        title: "Mode pengembangan",
+        body: "RESEND_API_KEY belum diset, jadi permintaan berhenti berlangganan tidak diproses.",
+    },
+};
+---
+
+<BaseLayout title={`Berhenti Berlangganan | ${SITE_TITLE}`} description="Berhenti berlangganan newsletter Cup of Code." robots="noindex, nofollow">
+    <div class="flex min-h-[60vh] flex-col items-center justify-center text-center">
+        <h1 class="mb-4 max-w-xl font-coc-display text-3xl leading-tight text-coc-text md:text-4xl">{copy[status].title}</h1>
+        <p class="mx-auto mb-10 max-w-md text-base leading-relaxed text-coc-muted md:text-lg">{copy[status].body}</p>
+        {
+            status === "ask" ? (
+                <form method="post" data-astro-reload>
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-coc-dark px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-black">
+                        Ya, berhenti berlangganan
+                    </button>
+                </form>
+            ) : (
+                <a href="/" class="inline-flex items-center gap-2 rounded-full bg-coc-dark px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-black">
+                    <ArrowLeft width="20" height="20" />
+                    <span>Kembali ke Beranda</span>
+                </a>
+            )
+        }
+    </div>
+</BaseLayout>

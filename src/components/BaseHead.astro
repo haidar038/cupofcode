@@ -110,9 +110,18 @@ const gaId = import.meta.env.PUBLIC_GA_ID;
     }
 </script>
 
-<!-- Google Ads -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2309838962486127"
-     crossorigin="anonymous"></script>
+<!-- Google AdSense: hanya di build produksi supaya dev server tidak memuat iklan.
+     Domain yang dipakai skrip ini harus diizinkan di CSP (vercel.json). -->
+{
+    import.meta.env.PROD && (
+        <script
+            is:inline
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2309838962486127"
+            crossorigin="anonymous"
+        />
+    )
+}
 
 <!-- Analytics: Umami -->
 {umamiSrc && umamiWebsiteId && <script is:inline defer src={umamiSrc} data-website-id={umamiWebsiteId} />}

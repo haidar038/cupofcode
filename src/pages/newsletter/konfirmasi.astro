@@ -1,0 +1,72 @@
+---
+// Step 2 of double opt-in: the link from the confirmation email lands here.
+export const prerender = false;
+import * as Sentry from "@sentry/astro";
+import { ArrowLeft } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_TITLE } from "../../consts";
+import { createToken, getNewsletterConfig, sendEmail, subscribeContact, unsubscribeUrl, verifyToken, welcomeEmail } from "../../lib/newsletter";
+
+type Status = "ok" | "invalid" | "error" | "mock";
+let status: Status = "invalid";
+
+try {
+    const config = getNewsletterConfig();
+    if (!config) {
+        status = "mock";
+    } else {
+        const email = await verifyToken(Astro.url.searchParams.get("token"), "confirm", config.secret);
+        if (email) {
+            const isNew = await subscribeContact(config, email);
+            if (isNew) {
+                try {
+                    const token = await createToken(email, "unsubscribe", config.secret);
+                    await sendEmail(config, { to: email, ...welcomeEmail(unsubscribeUrl(token)) });
+                } catch (err) {
+                    // Subscription already succeeded; a failed welcome email is not fatal.
+                    Sentry.captureException(err);
+                }
+            }
+            status = "ok";
+        }
+    }
+} catch (err) {
+    console.error("[Newsletter] Confirm failed:", err);
+    Sentry.captureException(err);
+    status = "error";
+}
+
+if (status === "invalid") Astro.response.status = 400;
+if (status === "error") Astro.response.status = 500;
+Astro.response.headers.set("Cache-Control", "no-store");
+
+const copy: Record<Status, { title: string; body: string }> = {
+    ok: {
+        title: "Langganan kamu sudah aktif",
+        body: "Terima kasih! Kamu akan menerima update artikel dan resource terbaru dari Cup of Code.",
+    },
+    invalid: {
+        title: "Tautan tidak valid atau kedaluwarsa",
+        body: "Tautan konfirmasi berlaku 48 jam. Silakan daftar ulang lewat form newsletter di bagian bawah halaman.",
+    },
+    error: {
+        title: "Terjadi kesalahan",
+        body: "Langganan belum bisa diproses. Coba buka tautan dari email kamu lagi beberapa saat lagi.",
+    },
+    mock: {
+        title: "Mode pengembangan",
+        body: "RESEND_API_KEY belum diset, jadi konfirmasi newsletter tidak diproses.",
+    },
+};
+---
+
+<BaseLayout title={`Konfirmasi Newsletter | ${SITE_TITLE}`} description="Konfirmasi langganan newsletter Cup of Code." robots="noindex, nofollow">
+    <div class="flex min-h-[60vh] flex-col items-center justify-center text-center">
+        <h1 class="mb-4 max-w-xl font-coc-display text-3xl leading-tight text-coc-text md:text-4xl">{copy[status].title}</h1>
+        <p class="mx-auto mb-10 max-w-md text-base leading-relaxed text-coc-muted md:text-lg">{copy[status].body}</p>
+        <a href="/" class="inline-flex items-center gap-2 rounded-full bg-coc-dark px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-black">
+            <ArrowLeft width="20" height="20" />
+            <span>Kembali ke Beranda</span>
+        </a>
+    </div>
+</BaseLayout>

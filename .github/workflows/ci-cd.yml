@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 env:
-  NODE_VERSION: '24'
+  NODE_VERSION: "24"
 
 jobs:
   check-and-build:
@@ -27,6 +27,9 @@ jobs:
 
       - name: Type Check
         run: bunx astro check
+
+      - name: Unit Tests
+        run: bun run test
 
       - name: Build
         run: bun run build
