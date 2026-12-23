@@ -7,6 +7,11 @@
       "statusCode": 301
     },
     {
+      "source": "/assets/gems/:slug*/",
+      "destination": "/assets/skills/:slug*",
+      "statusCode": 301
+    },
+    {
       "source": "/assets/gems/:slug*",
       "destination": "/assets/skills/:slug*",
       "statusCode": 301
