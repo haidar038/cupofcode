@@ -5,7 +5,7 @@ import { getPublishedPosts } from "../../lib/content";
 const typeLabels: Record<string, string> = {
   component: "UI Component",
   prompt: "AI Prompt",
-  gem: "Custom Gem",
+  skill: "AI Skills",
 };
 
 /**

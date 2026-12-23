@@ -1,0 +1,109 @@
+---
+title: "Panduan Lengkap: Cara Membuat Skills di Gemini (Pengganti Gems)"
+featured_image: /images/posts/cara-membuat-skills-di-gemini.webp
+og_image: /images/posts/cara-membuat-skills-di-gemini.webp
+category: tutorial
+description: "Gems di Gemini sudah diganti skills. Pelajari cara membuat skills di Gemini, memakainya di chat mana pun, dan memindahkan Gems lama Anda."
+publishDate: 2026-06-23
+updateDate: 2026-12-18
+featured: true
+---
+
+Kalau Anda sering mengetik *prompt* panjang yang sama berulang kali, misalnya meminta AI bertindak sebagai editor tulisan, tutor coding, atau perencana media sosial, Gemini punya fitur untuk menyimpannya: ***skills***.
+
+Artikel ini awalnya membahas Custom Gems. Mulai November 2026, Google mengganti Gems dengan skills untuk akun Google pribadi, jadi panduan ini sudah diperbarui untuk skills, termasuk cara memindahkan Gems lama Anda.
+
+## Apa Itu Skills di Gemini?
+
+**Skills** adalah instruksi yang bisa dipakai ulang untuk mengatur cara Gemini bekerja pada tugas tertentu. Anda menulis instruksinya sekali (peran, gaya bahasa, aturan, contoh output), lalu memakainya di chat mana pun.
+
+Perbedaan utamanya dengan Gems:
+
+- **Dipanggil langsung di chat.** Ketik `/` (atau `@`, sesuai versi aplikasi Anda) lalu pilih skill-nya. Anda tidak perlu membuka halaman Gem terpisah.
+- **Bisa dipakai otomatis.** Gemini mengenali kapan skill yang aktif relevan dengan *prompt* Anda dan menerapkannya sendiri.
+- **Bisa digabung.** Beberapa skill bisa dipakai sekaligus dalam satu chat untuk tugas yang lebih kompleks.
+
+## Apa yang Terjadi dengan Gems?
+
+Untuk akun Google pribadi (usia 18 tahun ke atas):
+
+- **17 November 2026:** Gems berubah menjadi skills dan jadi *read-only*. Gems masih bisa dibuka, tetapi tidak bisa dipakai, diedit, atau dibuat baru.
+- **17 Desember 2026:** Gems dihapus dari Gemini.
+
+Google memindahkan Gems ke skills secara otomatis, termasuk izin berbagi. Namun beberapa jenis file *knowledge* tidak ikut pindah, yaitu arsip (`.zip`, `.rar`, `.7z`, dan sejenisnya), file audio dan video, file GitHub, serta format Office lama (`.doc`, `.xls`, `.ppt`). Jika file seperti itu penting, simpan salinannya sendiri lalu ubah ke format yang didukung, misalnya `.docx` atau `.pdf`.
+
+Akun Google Workspace punya jadwal sendiri: Maret 2027 untuk akun bisnis, enterprise, dan nonprofit, serta Juni 2027 untuk akun pendidikan.
+
+## Syarat Utama
+
+- Akun Google pribadi dengan usia 18 tahun ke atas. Akun kantor dan sekolah menyusul sesuai jadwal di atas.
+- Gemini versi web di [gemini.google.com](https://gemini.google.com), aplikasi Gemini di ponsel, atau aplikasi Gemini di Mac.
+
+## Langkah-langkah Membuat Skill
+
+Membuat skill tidak memerlukan keterampilan *coding*. Ikuti langkah berikut:
+
+**1. Buka Halaman Skills**
+
+Buka [Google Gemini](https://gemini.google.com) dan pastikan Anda sudah login, lalu buka halaman **Skills**.
+
+**2. Pilih Cara Membuat Skill**
+
+Ada beberapa pilihan:
+
+- **Create manually:** mulai dari template kosong. Cara ini yang dipakai di panduan ini.
+- **Template di bagian "Recommended":** edit skill contoh yang sudah terisi.
+- **Minta bantuan Gemini:** jelaskan kebutuhan Anda, lalu Gemini menyusun skill-nya.
+- **Upload:** unggah file `SKILL.md`, atau folder/file `.zip` yang berisi `SKILL.md` di folder utamanya.
+
+**3. Beri Nama dan Deskripsi**
+
+Nama skill memakai huruf kecil dengan tanda hubung, misalnya `seo-article-editor`, `tutor-python`, atau `asisten-email`.
+
+Deskripsi menjelaskan **kapan** skill ini dipakai. Gemini memakai deskripsi ini untuk memutuskan apakah skill relevan dengan *prompt* Anda, jadi tulis situasinya secara spesifik.
+
+**4. Tulis Instruksi**
+
+Ini bagian paling penting. Di kolom instruksi, jelaskan secara detail bagaimana Gemini harus bekerja saat skill ini dipakai.
+
+**Contoh instruksi untuk `seo-article-editor`:**
+
+> "Kamu adalah seorang ahli SEO dan editor konten senior. Tugasmu adalah menerima artikel draf dari saya, kemudian memperbaikinya. Perbaiki tata bahasa, tingkatkan keterbacaan, dan pastikan paragraf tidak terlalu panjang. Gunakan bahasa Indonesia yang semi-formal dan menarik. Selalu sisipkan tag subheading (H2/H3) yang relevan dan mengandung kata kunci yang saya berikan. Jangan mengubah makna asli tulisan, cukup buat lebih SEO-friendly."
+
+Jika perlu, klik **Add** untuk menambahkan file referensi dari perangkat, Google Drive, Google Photos, atau Notebooks. Total ukuran file maksimal 100 MB.
+
+**5. Simpan dan Uji Coba**
+
+Klik **Create**. Buka chat baru, ketik `/`, pilih skill Anda, lalu kirim contoh tugas untuk memastikan responsnya sesuai instruksi. Jika belum pas, edit instruksinya dari halaman **Skills**.
+
+Ingin contoh yang langsung jadi? Coba skill [UX Writing Assistant](/assets/skills/ux-writing-assistant). File `.zip`-nya bisa langsung di-upload ke halaman Skills.
+
+## Memindahkan Gem Lama Secara Manual
+
+Google sudah mengubah Gems menjadi skills secara otomatis. Periksa hasilnya di halaman **Skills**, terutama file *knowledge* yang formatnya tidak didukung. Jika ada Gem yang belum pindah dengan benar dan Anda masih menyimpan instruksinya:
+
+1. Buat skill baru dengan **Create manually**.
+2. Salin nama (ubah ke huruf kecil dengan tanda hubung), deskripsi, dan instruksi dari Gem lama.
+3. Tambahkan file referensi yang formatnya didukung, lalu klik **Create**.
+
+## Tips Menulis Instruksi Skill yang Efektif
+
+Google merekomendasikan tiga hal: tentukan kapan skill dipakai, buat instruksi ringkas, dan beri contoh output. Dalam praktiknya:
+
+- **Tentukan Kapan Dipakai:** Tulis situasi spesifiknya di deskripsi dan awal instruksi (misal: "Gunakan skill ini saat saya menempelkan draf artikel").
+- **Tentukan Peran (Role):** Jelaskan siapa Gemini saat memakai skill ini (misal: "Kamu adalah ahli keuangan...", "Kamu adalah penerjemah profesional...").
+- **Fokus pada Aturan yang Unik:** Tulis hanya pedoman khusus untuk tugas ini, termasuk nada, gaya, dan batasan (misal: "Jangan gunakan jargon teknis", atau "Jangan berikan jawaban lebih dari 200 kata").
+- **Berikan Contoh (Few-shot prompting):** Jika Anda ingin output dengan format tertentu (seperti tabel atau JSON), sertakan satu contoh output di instruksi.
+
+Satu catatan: saat ini skills belum bisa dipakai bersama sebagian fitur bawaan, seperti Canvas, Deep Research, Guided Learning, serta pembuatan video dan musik.
+
+## Kesimpulan
+
+Skills menggantikan Gems sebagai cara utama untuk menyimpan instruksi khusus di Gemini. Karena bisa dipanggil di chat mana pun, dipakai otomatis, dan digabung, skills lebih praktis untuk mengotomatisasi pekerjaan yang berulang. Mulailah dengan satu skill untuk tugas yang paling sering Anda kerjakan, lalu perbaiki instruksinya seiring pemakaian.
+
+Selamat mencoba membuat skill pertama Anda!
+
+## Referensi
+
+- [Google Gemini Apps Help: About the transition from Gems to skills](https://support.google.com/gemini/answer/18560919)
+- [Google Gemini Apps Help: Create & manage skills for Gemini Apps](https://support.google.com/gemini/answer/17094296)

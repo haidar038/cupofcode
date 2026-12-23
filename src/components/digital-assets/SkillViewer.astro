@@ -1,6 +1,6 @@
 ---
 import CodeBlock from "../ui/CodeBlock.astro";
-import { ChevronDown, ChevronUp, Gem, Zap } from "@lucide/astro";
+import { ChevronDown, ChevronUp, Sparkles, Zap } from "@lucide/astro";
 
 interface Props {
   instructions: string;
@@ -15,18 +15,18 @@ const hasExample = Boolean(exampleBefore && exampleAfter);
 <div class="overflow-hidden rounded-3xl border border-coc-line bg-coc-surface">
   <div class="flex items-center gap-2.5 border-b border-coc-line bg-gray-50 px-6 py-4">
     <span class="rounded-lg bg-indigo-100 p-2 text-indigo-700">
-      <Gem width="16" height="16" />
+      <Sparkles width="16" height="16" />
     </span>
-    <h3 class="font-bold text-coc-text">System Instructions (Gem)</h3>
+    <h3 class="font-bold text-coc-text">Instruksi Skill</h3>
   </div>
 
   <div class="bg-coc-bg p-2 sm:p-4">
     {
       instructions ? (
-        <CodeBlock code={instructions} language="text" label="System Instructions" />
+        <CodeBlock code={instructions} language="text" label="Instruksi Skill" />
       ) : (
         <p class="px-4 py-8 text-center text-sm text-coc-muted-soft">
-          Belum ada instruksi untuk gem ini.
+          Belum ada instruksi untuk skill ini.
         </p>
       )
     }

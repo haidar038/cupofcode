@@ -10,8 +10,9 @@ import BackToTop from "../../components/ui/BackToTop.tsx";
 import CodeBlock from "../../components/ui/CodeBlock.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import PromptFiller from "../../components/digital-assets/PromptFiller.tsx";
-import GemsViewer from "../../components/digital-assets/GemsViewer.astro";
+import SkillViewer from "../../components/digital-assets/SkillViewer.astro";
 import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, createSlugger, type CodeSegment } from "../../lib/markdown";
+import { buildAssetDownload, formatBytes, isLocalDownload, SKILL_INSTRUCTIONS_LABEL } from "../../lib/downloads";
 import { AUTHOR_ID, AUTHOR_NAME, ORGANIZATION_ID, resolveOgImage } from "../../lib/seo";
 
 export async function getStaticPaths() {
@@ -26,7 +27,13 @@ const { asset } = Astro.props;
 
 // --- Type-safe narrowing helpers ---
 const isPrompt = asset.data.type === "prompt";
-const isGem = asset.data.type === "gem";
+const isSkill = asset.data.type === "skill";
+
+// /downloads/* dibuat saat build dari body ini (src/pages/downloads/[file].ts),
+// jadi ukuran file dihitung dari hasil yang sama, bukan diketik manual.
+const fileSize = isLocalDownload(asset.data.downloadUrl)
+  ? formatBytes(buildAssetDownload(asset).bytes.length)
+  : asset.data.fileSize;
 
 // Parse the raw body once into prose + code segments. Every fenced block
 // becomes a dark editor-style viewer; prose is rendered with a small markdown
@@ -41,10 +48,10 @@ const headingSlug = createSlugger();
 // -- Asset-specific payloads --
 let promptTemplate = "";
 let promptVariables: string[] = [];
-let gemInstructions = "";
-let gemExampleBefore = "";
-let gemExampleAfter = "";
-let gemTips: string[] = [];
+let skillInstructions = "";
+let skillExampleBefore = "";
+let skillExampleAfter = "";
+let skillTips: string[] = [];
 const consumedIndexes = new Set<number>();
 
 if (isPrompt) {
@@ -57,39 +64,45 @@ if (isPrompt) {
   promptVariables = asset.data.variables || [];
 }
 
-if (isGem) {
+if (isSkill) {
   const instrIdx = segments.findIndex(
-    (s) => s.type === "code" && s.label === "System Instructions",
+    (s) => s.type === "code" && s.label === SKILL_INSTRUCTIONS_LABEL,
   );
   if (instrIdx !== -1) {
-    gemInstructions = (segments[instrIdx] as CodeSegment).code.trim();
+    skillInstructions = (segments[instrIdx] as CodeSegment).code.trim();
     consumedIndexes.add(instrIdx);
   }
   // Contoh Transformasi (before/after) — only present when fenced in the body.
   const beforeMatch = asset.body?.match(/\*\*Input:\*\*\s*```[a-z]*\s*\n([\s\S]*?)\n```/i);
   const afterMatch = asset.body?.match(/\*\*(Output|Hasil)[^*]*:\*\*\s*```\s*\n([\s\S]*?)\n```/i);
-  if (beforeMatch) gemExampleBefore = beforeMatch[1].trim();
-  if (afterMatch) gemExampleAfter = afterMatch[2].trim();
+  if (beforeMatch) skillExampleBefore = beforeMatch[1].trim();
+  if (afterMatch) skillExampleAfter = afterMatch[2].trim();
   // Tips Penggunaan → numbered list items in the matching prose section.
   const tipsSeg = segments.find(
     (s): s is import("../../lib/markdown").ProseSegment =>
       s.type === "prose" && /^##\s+Tips/.test(s.markdown.trim()),
   );
   if (tipsSeg) {
-    gemTips = [...tipsSeg.markdown.matchAll(/^\d+\.\s+(.+)$/gm)].map((m) => m[1].trim());
+    skillTips = [...tipsSeg.markdown.matchAll(/^\d+\.\s+(.+)$/gm)].map((m) => m[1].trim());
   }
 }
 
 const typeLabels: Record<string, string> = {
   component: "UI Component",
   prompt: "AI Prompt",
-  gem: "Custom Gem",
+  skill: "AI Skills",
 };
 
 const typeBadgeColors: Record<string, string> = {
   component: "bg-blue-50 text-blue-700 border-blue-200",
   prompt: "bg-purple-50 text-purple-700 border-purple-200",
-  gem: "bg-green-50 text-green-700 border-green-200",
+  skill: "bg-green-50 text-green-700 border-green-200",
+};
+
+const downloadLabels: Record<string, string> = {
+  component: "Download Source Code",
+  prompt: "Download Prompt",
+  skill: "Download Skill",
 };
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://cupofcode.cc";
@@ -176,12 +189,12 @@ const assetLd = {
           />
         )}
 
-        {isGem && (
-          <GemsViewer
-            instructions={gemInstructions}
-            exampleBefore={gemExampleBefore}
-            exampleAfter={gemExampleAfter}
-            tips={gemTips}
+        {isSkill && (
+          <SkillViewer
+            instructions={skillInstructions}
+            exampleBefore={skillExampleBefore}
+            exampleAfter={skillExampleAfter}
+            tips={skillTips}
           />
         )}
 
@@ -241,7 +254,7 @@ const assetLd = {
             class="download-trigger group mb-6 flex w-full items-center justify-center rounded-xl bg-coc-dark py-4 font-bold text-white transition-all duration-300 hover:bg-black"
           >
             <Download width="20" height="20" class="mr-2 group-hover:animate-bounce" />
-            Download Source Code
+            {downloadLabels[asset.data.type] ?? "Download"}
           </a>
         ) : (
           <button
@@ -260,10 +273,10 @@ const assetLd = {
               <span class="font-semibold text-coc-text">{asset.data.format}</span>
             </div>
           )}
-          {asset.data.fileSize && (
+          {fileSize && (
             <div class="flex items-center justify-between border-b border-coc-line py-2">
               <span class="flex items-center gap-2 text-coc-muted">Ukuran</span>
-              <span class="font-semibold text-coc-text">{asset.data.fileSize}</span>
+              <span class="font-semibold text-coc-text">{fileSize}</span>
             </div>
           )}
           {asset.data.type === "prompt" && asset.data.variables && asset.data.variables.length > 0 && (

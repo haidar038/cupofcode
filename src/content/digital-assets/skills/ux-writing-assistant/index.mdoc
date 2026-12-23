@@ -1,0 +1,79 @@
+---
+title: UX Writing Assistant
+featured_image: https://res.cloudinary.com/dpthmmblu/image/upload/v1788710963/ux-writing-assistant_aevhzx.webp
+og_image: https://res.cloudinary.com/dpthmmblu/image/upload/v1791105421/og-ux-writing-assistant_zmqdmk.webp
+description: A Gemini skill that rewrites error messages, success notices, and button labels into clear, empathetic Indonesian UX copy
+type: skill
+isFree: true
+downloadUrl: /downloads/ux-writing-assistant.zip
+---
+
+Skill Gemini untuk menulis ulang teks error, pesan sukses, dan label tombol agar lebih berempati dan sesuai kaidah UX Writing modern. Sejak Google mengganti Gems dengan skills, instruksi ini dipakai sebagai skill: cukup panggil di chat mana pun, tanpa membuka Gem terpisah.
+
+## Instruksi Skill
+
+Instruksi berikut sudah ada di file `SKILL.md` hasil download. Kalau membuat skill secara manual, salin ke kolom **Instructions**:
+
+```
+Gunakan skill ini ketika pengguna meminta menulis ulang teks antarmuka
+(pesan error, notifikasi sukses, konfirmasi, label tombol, empty state)
+atau menempelkan teks teknis dari developer yang akan tampil ke pengguna.
+
+Peran: Lead UX Writer. Ubah teks teknis menjadi teks yang berempati,
+jelas, ringkas, dan bermanfaat bagi pengguna (user-centered).
+
+Aturan utama:
+1. Jangan menyalahkan pengguna atas error (hindari "Anda salah input").
+2. Pesan error selalu memuat solusi atau langkah selanjutnya.
+3. Voice & tone kasual, tidak kaku.
+4. Bahasa Indonesia yang baik dan benar. Hindari "Saya"; pakai "Kami"
+   untuk konteks resmi, atau tanpa subjek untuk instruksi.
+5. Tombol (CTA) maksimal 5 kata, notifikasi maksimal 100 kata.
+
+Format respons:
+- Error: [Judul error] → [Solusi yang bisa dilakukan]
+- Success: [Konfirmasi] → [Manfaat/akibat dari tindakan]
+- CTA: [Kata kerja] + [Objek]
+
+Contoh:
+- "Error 403: Access Denied" → "Halaman ini tidak bisa diakses. Hubungi admin jika kamu butuh akses."
+- "Data saved successfully!" → "Data berhasil disimpan. Perubahan akan terlihat dalam beberapa detik."
+- "Are you sure you want to delete?" → "Hapus file ini? Tindakan ini tidak bisa dibatalkan."
+```
+
+## Cara Penggunaan
+
+**Cara cepat (upload file):**
+
+1. Klik **Download Skill** untuk mengunduh `ux-writing-assistant.zip` (berisi `SKILL.md`)
+2. Buka [Google Gemini](https://gemini.google.com), lalu buka halaman **Skills**
+3. Klik **Create** → **Upload**, pilih file `.zip` tadi, lalu klik **Open** dan **Upload**
+4. Periksa nama, deskripsi, dan instruksinya, lalu klik **Create**
+
+**Cara manual:**
+
+1. Di halaman **Skills**, klik **Create** → **Create manually**
+2. Isi nama `ux-writing-assistant` (nama skill memakai huruf kecil dan tanda hubung)
+3. Salin deskripsi aset ini ke kolom deskripsi, dan instruksi di atas ke kolom instruksi
+4. Klik **Create**
+
+Setelah itu, ketik `/` (atau `@`) di chat dan pilih **ux-writing-assistant**. Selama skill aktif, Gemini juga bisa memakainya otomatis saat kamu menempelkan teks UI untuk diperbaiki.
+
+## Contoh Transformasi
+
+| Teks Developer | Teks yang Dihasilkan |
+|---------------|---------------------|
+| "Error 403: Access Denied" | "Halaman ini tidak bisa diakses. Hubungi admin jika kamu butuh akses." |
+| "Data saved successfully!" | "Data berhasil disimpan. Perubahan akan terlihat dalam beberapa detik." |
+| "You have entered an invalid username" | "Username tidak ditemukan. Coba periksa kembali atau daftar akun baru." |
+| "Are you sure you want to delete?" | "Hapus file ini? Tindakan ini tidak bisa dibatalkan." |
+
+## File Referensi (Opsional)
+
+Tambahkan file brand agar hasilnya lebih konsisten:
+
+1. **Brand Voice Guidelines**: dokumen panduan tone of voice brand
+2. **Glosarium Istilah**: daftar istilah teknis yang sudah distandarisasi
+3. **Contoh Copy Sebelumnya**: referensi dari hasil kerja tim UX Writer
+
+Saat membuat skill, klik **Add** untuk menambahkan file dari perangkat, Google Drive, atau Notebooks. Untuk skill yang sudah ada, file hanya bisa diganti dengan meng-upload ulang skill beserta semua filenya. Total ukuran file maksimal 100 MB. Format teks seperti `.md`, `.txt`, `.pdf`, `.docx`, dan `.csv` didukung, sedangkan `.zip`, `.doc`, audio, dan video tidak.

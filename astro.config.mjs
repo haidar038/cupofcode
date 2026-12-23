@@ -19,6 +19,16 @@ const categoryIds = readdirSync('./src/content/categories')
 // https://astro.build/config
 export default defineConfig({
     output: 'server',
+    // Google mengganti Gems dengan Skills (akun pribadi, Nov–Des 2026).
+    // URL lama dipertahankan lewat 301 agar link luar & ranking ikut pindah.
+    // /assets/gems/* ada di vercel.json: adapter Vercel tidak mengisi param
+    // `[...slug]` di destination yang bukan route nyata (Location jadi literal).
+    redirects: {
+        '/posts/cara-membuat-custom-gems-di-gemini': {
+            status: 301,
+            destination: '/posts/cara-membuat-skills-di-gemini',
+        },
+    },
     markdown: {
         shikiConfig: {
             theme: 'one-dark-pro',

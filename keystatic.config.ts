@@ -13,12 +13,12 @@ const storageKind = import.meta.env.PUBLIC_KEYSTATIC_STORAGE_KIND || "local";
 const storage =
   storageKind === "github"
     ? {
-        kind: "github" as const,
-        repo: {
-          owner: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_OWNER || "haidar038",
-          name: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || "cupofcode",
-        },
-      }
+      kind: "github" as const,
+      repo: {
+        owner: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_OWNER || "haidar038",
+        name: import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO || "cupofcode",
+      },
+    }
     : { kind: "local" as const };
 
 export default config({
@@ -121,7 +121,7 @@ export default config({
       label: "Digital Assets",
       slugField: "title",
       // `**/` untuk layout nested `<type>/<slug>/index.mdoc`
-      // (gems/…, prompts/…, ui-components/…); `*/` hanya satu level.
+      // (skills/…, prompts/…, ui-components/…); `*/` hanya satu level.
       path: "src/content/digital-assets/**/",
       format: { contentField: "content" },
       schema: {
@@ -138,7 +138,7 @@ export default config({
           options: [
             { label: "UI Component", value: "component" },
             { label: "AI Prompt", value: "prompt" },
-            { label: "Custom Gem", value: "gem" },
+            { label: "AI Skills", value: "skill" },
           ],
           defaultValue: "component",
         }),
@@ -153,7 +153,8 @@ export default config({
         }),
         fileSize: fields.text({
           label: "Ukuran File (Opsional)",
-          description: "Misal: 2.5 MB",
+          description:
+            "Hanya untuk Download URL eksternal, misal: 2.5 MB. Ukuran file /downloads/* dihitung otomatis.",
         }),
         variables: fields.array(fields.text({ label: "Nama Variabel" }), {
           label: "Variabel Prompt (Opsional)",
@@ -163,11 +164,13 @@ export default config({
         }),
         content: fields.markdoc({
           label: "Dokumentasi / Instruksi Utama",
+          description:
+            'Skill: instruksi di code block di bawah heading "## Instruksi Skill". Component: kode di bawah "### Kode Komponen". Prompt: code block pertama adalah template.',
         }),
         downloadUrl: fields.text({
           label: "Download URL (Opsional)",
           description:
-            "Link file aset. Tombol download hanya tampil untuk aset gratis yang punya URL ini.",
+            "Tombol download hanya tampil untuk aset gratis yang punya URL ini. Isi /downloads/<slug>.zip (skill, component) atau /downloads/<slug>.md (prompt) agar file dibuat otomatis dari isi aset; URL lain dipakai apa adanya.",
         }),
         featured_image: fields.text({
           label: "Featured Image URL (Opsional)",

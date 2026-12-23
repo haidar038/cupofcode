@@ -44,12 +44,12 @@ const digitalAssets = defineCollection({
 		title: z.string(),
 		description: z.string(),
 		// Enum penentu tipe aset
-		type: z.enum(["component", "prompt", "gem"]),
+		type: z.enum(["component", "prompt", "skill"]),
 		isFree: z.boolean().default(true),
 
 		// Opsional: Bergantung pada tipe aset
 		format: z.string().optional(), // Untuk Component (misal: "Tailwind, React")
-		fileSize: z.string().optional(), // Untuk Component / Gem (misal: "2.4 MB")
+		fileSize: z.string().optional(), // Hanya untuk download eksternal; /downloads/* dihitung saat build
 		variables: z.array(z.string()).optional(), // Untuk Prompt (misal: ["Tone", "Topik"])
 		featured_image: z.string().optional(),
 		og_image: z.string().optional(),
