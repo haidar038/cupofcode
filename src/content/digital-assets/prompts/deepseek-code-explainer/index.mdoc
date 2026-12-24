@@ -9,6 +9,7 @@ variables:
   - "Programming Language"
   - "Code Complexity Level"
 downloadUrl: /downloads/deepseek-code-explainer.md
+reviewDate: 2026-12-25
 ---
 
 Prompt instruksi untuk memaksa AI menjelaskan blok kode rumit baris-demi-baris dengan analogi yang sangat mudah dipahami pemula.
@@ -34,7 +35,7 @@ Berikut kodenya:
 | Variabel | Contoh Isian | Deskripsi |
 |----------|-------------|-----------|
 | Programming Language | `TypeScript`, `Python`, `Go` | Bahasa pemrograman yang digunakan |
-| Code Complexity Level | `Menyusun Lego`, `Memasak`, `Ototomotif` | Analogi yang familiar untuk pemula |
+| Code Complexity Level | `Menyusun Lego`, `Memasak`, `Otomotif` | Analogi yang familiar untuk pemula |
 
 ## Contoh Output
 
@@ -71,8 +72,12 @@ Bayangkan kamu punya lemari arsip besar (server API).
 
 ## Panduan Instalasi (untuk AI Assistant)
 
-Jika kamu menggunakan AI Assistant seperti DeepSeek, cukup paste prompt di atas dan ikuti variabel yang tersedia. Prompt ini sudah dioptimalkan untuk:
+Prompt ini tidak terikat ke satu model. Kamu bisa memakainya di AI chat modern mana pun, misalnya DeepSeek, ChatGPT, Claude, atau Gemini. Gaya dan kedalaman jawaban bisa berbeda antar model, jadi anggap penjelasan pertama sebagai titik awal.
 
-- **DeepSeek Chat** — hasil optimal dengan penjelasan mendalam
-- **ChatGPT** — tetap berfungsi baik, sesuaikan analogi jika perlu
-- **Claude** — unggul dalam analogi kreatif dan contoh dunia nyata
+Cara pakai:
+
+1. Salin template di atas, lalu ganti `[Programming Language]`, `[Code Complexity Level]`, dan `[paste code here]`.
+2. Kirim di percakapan baru agar jawaban tidak tercampur konteks sebelumnya.
+3. Untuk file panjang, kirim bagian yang ingin kamu pahami saja, ditambah konteks singkat seperti fungsi yang dipanggil atau bentuk datanya.
+4. Jangan tempel API key, password, atau data pribadi. Ganti nilainya dengan contoh palsu sebelum mengirim kode.
+5. Cek ulang penjelasannya dengan menjalankan kode atau membaca dokumentasi resminya, karena AI bisa salah menjelaskan perilaku kode.
