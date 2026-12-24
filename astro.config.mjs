@@ -38,6 +38,11 @@ export default defineConfig({
             status: 301,
             destination: '/posts/cara-membuat-skills-di-gemini',
         },
+        // Slug evergreen: tahun cukup di judul, URL tidak perlu ganti tiap tahun.
+        '/posts/roadmap-jadi-web-developer-yang-relevan-di-2026': {
+            status: 301,
+            destination: '/posts/roadmap-jadi-web-developer',
+        },
     },
     markdown: {
         shikiConfig: {
