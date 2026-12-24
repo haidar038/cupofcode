@@ -30,6 +30,11 @@ jobs:
 
       - name: Unit Tests
         run: bun run test
+      # Pengingat konten yang lama tidak direview: hanya anotasi warning,
+      # tidak pernah menggagalkan CI (tanpa --strict + continue-on-error).
+      - name: Content freshness (warning)
+        run: bun run check:freshness
+        continue-on-error: true
 
       - name: Build
         run: bun run build

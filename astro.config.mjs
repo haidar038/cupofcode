@@ -10,11 +10,21 @@ import markdoc from '@astrojs/markdoc';
 import keystatic from '@keystatic/astro';
 import vercel from '@astrojs/vercel';
 import sentry from '@sentry/astro';
+import { contentLastmod, readContentEntries } from './src/lib/content-dates.ts';
 
 // Id kategori = nama file JSON di src/content/categories (slug Keystatic).
 const categoryIds = readdirSync('./src/content/categories')
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.replace(/\.json$/, ''));
+
+// lastmod sitemap hanya untuk post: updateDate ?? publishDate. Halaman tanpa
+// tanggal konten asli (home, listing, aset, snippet, statis) dibiarkan kosong;
+// reviewDate tidak dihitung karena review tanpa perubahan isi bukan modifikasi.
+const postLastmod = new Map();
+for (const entry of readContentEntries('./src/content/posts')) {
+    const lastmod = contentLastmod(entry.data);
+    if (lastmod) postLastmod.set(`/posts/${entry.id}`, lastmod);
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -60,7 +70,8 @@ export default defineConfig({
                 // Default values
                 let priority = 0.7;
                 let changefreq = 'monthly';
-                let lastmod = item.lastmod;
+                // Kunci map tanpa trailing slash, sama dengan `path`.
+                const lastmod = postLastmod.get(path);
 
                 // Homepage: highest priority
                 if (path === '/') {

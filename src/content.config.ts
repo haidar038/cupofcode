@@ -10,6 +10,8 @@ const posts = defineCollection({
 		description: z.string().optional(),
 		publishDate: z.coerce.date().optional(),
 		updateDate: z.coerce.date().optional(),
+		// Fakta/versi dicek ulang tanpa ubah isi; tidak mengubah lastmod sitemap.
+		reviewDate: z.coerce.date().optional(),
 		featured_image: z.string().optional(),
 		og_image: z.string().optional(),
 		featured: z.boolean().optional(),
@@ -57,6 +59,8 @@ const digitalAssets = defineCollection({
 		downloadUrl: z
 			.string()
 			.optional(),
+		// Terakhir dicek ulang (lihat bun run check:freshness)
+		reviewDate: z.coerce.date().optional(),
 	}),
 });
 

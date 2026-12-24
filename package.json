@@ -15,7 +15,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "bun --no-env-file test"
+    "test": "bun --no-env-file test",
+    "check:freshness": "bun --no-env-file scripts/check-freshness.ts"
   },
   "dependencies": {
     "@astrojs/markdoc": "^2.1.7",

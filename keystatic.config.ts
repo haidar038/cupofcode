@@ -46,6 +46,11 @@ export default config({
         }),
         publishDate: fields.date({ label: "Publish Date" }),
         updateDate: fields.date({ label: "Update Date (optional)" }),
+        reviewDate: fields.date({
+          label: "Terakhir Direview (Opsional)",
+          description:
+            "Isi saat fakta, versi tool, dan link di artikel sudah dicek ulang, walau isinya tidak berubah. Tidak mengubah tanggal di sitemap (itu Update Date). Lebih dari 180 hari tanpa review akan muncul di bun run check:freshness.",
+        }),
         featured: fields.checkbox({
           label: "Featured Article",
           defaultValue: false,
@@ -171,6 +176,11 @@ export default config({
           label: "Download URL (Opsional)",
           description:
             "Tombol download hanya tampil untuk aset gratis yang punya URL ini. Isi /downloads/<slug>.zip (skill, component) atau /downloads/<slug>.md (prompt) agar file dibuat otomatis dari isi aset; URL lain dipakai apa adanya.",
+        }),
+        reviewDate: fields.date({
+          label: "Terakhir Direview (Opsional)",
+          description:
+            "Isi saat fakta, versi tool, dan isi aset sudah dicek ulang, walau tidak ada yang berubah. Tidak mengubah tanggal di sitemap. Aset tanpa tanggal ini atau yang lebih dari 180 hari muncul di bun run check:freshness.",
         }),
         featured_image: fields.text({
           label: "Featured Image URL (Opsional)",
