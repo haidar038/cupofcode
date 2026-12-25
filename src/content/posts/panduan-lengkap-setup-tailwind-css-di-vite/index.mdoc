@@ -5,12 +5,16 @@ og_image: https://res.cloudinary.com/dpthmmblu/image/upload/v1791105428/og-vite-
 category: tutorial
 description: "Pelajari cara mengonfigurasi Tailwind CSS v4 pada project React yang menggunakan Vite build tool untuk performa maksimal dan developer experience terbaik."
 publishDate: 2026-07-10
+updateDate: 2026-12-25
+reviewDate: 2026-12-25
 featured: false
 ---
 
-Tailwind CSS telah menjadi pilihan utama developer untuk styling di tahun 2026. Dengan pendekatan utility-first, kamu bisa membangun antarmuka yang konsisten tanpa menulis CSS kustom berulang kali. Di versi 4, Tailwind mengalami perubahan besar dengan konfigurasi berbasis CSS native yang lebih bersih.
+Tailwind CSS adalah framework CSS utility-first yang banyak dipakai untuk styling. Dengan pendekatan ini, kamu bisa membangun antarmuka yang konsisten tanpa menulis CSS kustom berulang kali. Di versi 4, Tailwind mengalami perubahan besar dengan konfigurasi berbasis CSS native yang lebih bersih.
 
 Artikel ini akan memandumu setup Tailwind CSS v4 dari awal hingga siap produksi.
+
+**Versi yang diuji:** semua langkah di bawah sudah dijalankan sampai `npm run build` berhasil dengan tailwindcss 4.3.5, @tailwindcss/vite 4.3.5, Vite 8.4, @vitejs/plugin-react 6.4, React 19.3, TypeScript 7.1, dan Node.js 26.
 
 ## Persiapan Awal
 
@@ -21,7 +25,7 @@ npm create vite@latest my-project -- --template react-ts
 cd my-project
 ```
 
-Kita akan menggunakan TypeScript agar pengalaman develop lebih aman dengan type checking.
+Kita akan menggunakan TypeScript agar pengalaman develop lebih aman dengan type checking. Vite 8 butuh Node.js 20.19+ atau 22.12+.
 
 ## Instalasi Tailwind CSS v4
 
@@ -84,6 +88,8 @@ Di Tailwind v4, kustomisasi dilakukan langsung di CSS menggunakan `@theme`:
 }
 ```
 
+Setiap variabel otomatis menjadi utility: `--color-primary` menghasilkan `bg-primary`, `text-primary`, dan seterusnya, `--radius-card` menghasilkan `rounded-card`, dan `--animate-fade-in` menghasilkan `animate-fade-in`. `@keyframes` yang ditulis di luar `@theme` seperti di atas selalu ikut di CSS hasil build. Kalau kamu ingin keyframes hanya ikut saat animasinya dipakai, pindahkan blok `@keyframes` ke dalam `@theme`.
+
 ## Menggunakan di Komponen React
 
 ```tsx
@@ -106,9 +112,11 @@ function Button({ children, variant = 'primary' }: {
 }
 ```
 
+Perhatikan bahwa setiap varian ditulis sebagai nama class lengkap. Tailwind membaca file source sebagai teks biasa, jadi class yang dirakit dari potongan string (misalnya `bg-${color}-600`) tidak akan terdeteksi.
+
 ## Optimasi Produksi
 
-Tailwind v4 menggunakan teknik **selective scanning** — hanya utility yang benar-benar dipakai yang masuk ke bundle final. Untuk optimasi tambahan:
+Tailwind v4 memindai file source di project kamu dan hanya membuat CSS untuk class yang benar-benar dipakai. File di `.gitignore`, folder `node_modules`, file binary, dan file CSS tidak ikut dipindai. Kalau ada class dari lokasi lain (misalnya library UI di `node_modules`), daftarkan dengan `@source`. Untuk build produksi:
 
 ```bash
 npm run build
@@ -119,22 +127,42 @@ Cek ukuran bundle dengan:
 npx vite-bundle-analyzer
 ```
 
+`vite-bundle-analyzer` adalah tool komunitas, bukan bagian resmi Vite. Perintah ini menjalankan build lalu membuka laporan interaktif di browser (`http://localhost:8888`). Kalau kamu cukup butuh file laporannya, pakai `npx vite-bundle-analyzer --mode static --open false`. Hasilnya tersimpan di `dist/stats.html`.
+
 ## Troubleshooting Umum
 
 ### Utility tidak muncul
-Pastikan plugin `@tailwindcss/vite` sudah terdaftar di `vite.config.ts` dan CSS entry sudah meng-import `tailwindcss`.
+Pastikan plugin `@tailwindcss/vite` sudah terdaftar di `vite.config.ts` dan CSS entry sudah meng-import `tailwindcss`. Cek juga apakah file komponennya tidak masuk `.gitignore` dan nama class-nya ditulis lengkap.
 
 ### Build error
-Update ke versi terbaru:
+Pastikan `tailwindcss` dan `@tailwindcss/vite` berada di versi yang sama, karena plugin Vite-nya mengunci versi `tailwindcss` yang persis sama dengan versinya sendiri. Cek dengan `npm ls tailwindcss @tailwindcss/vite`, lalu update keduanya bersamaan ke rilis v4 terakhir:
 ```bash
-npm install tailwindcss@latest @tailwindcss/vite@latest
+npm install tailwindcss@4 @tailwindcss/vite@4
 ```
 
 ### IntelliSense tidak bekerja
-Install extension VS Code "Tailwind CSS IntelliSense" versi terbaru yang mendukung v4.
+Install extension VS Code resmi [Tailwind CSS IntelliSense](https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss). Untuk project v4, extension ini aktif kalau `tailwindcss` terinstal di project dan ada file `.css` yang berisi `@import "tailwindcss"`. Kalau project punya beberapa file CSS seperti itu dan extension salah memilih, tentukan entry-nya lewat setting `"tailwindCSS.experimental.configFile": "src/index.css"`. Supaya VS Code tidak menandai `@theme` sebagai error, set `"files.associations": { "*.css": "tailwindcss" }`.
+
+### Migrasi dari Tailwind v3
+Untuk project v3 yang sudah ada, jalankan upgrade tool resmi di branch baru:
+```bash
+npx @tailwindcss/upgrade
+```
+Tool ini butuh Node.js 20 ke atas. Ia mengubah `tailwind.config.js` menjadi `@theme` di CSS, mengganti direktif `@tailwind`, mengganti nama utility yang berubah (misalnya `shadow-sm` jadi `shadow-xs`), dan memindahkan PostCSS ke `@tailwindcss/postcss`. Di project Vite, setelah itu ganti ke plugin `@tailwindcss/vite` seperti langkah di atas dan hapus `postcss.config.js`. Kalau tool gagal memuat file konfigurasi saat dijalankan lewat `npx`, install dulu sebagai devDependency (`npm install -D @tailwindcss/upgrade`) lalu jalankan ulang. Ingat juga bahwa v4 menargetkan Safari 16.4+, Chrome 111+, dan Firefox 128+. Kalau kamu harus mendukung browser yang lebih lama, tetap di v3.4.
 
 ## Kesimpulan
 
 Setup Tailwind CSS v4 di Vite jauh lebih sederhana dibanding versi sebelumnya. CSS-first configuration mengurangi boilerplate dan memberikan kontrol penuh melalui CSS murni. Dengan performa build yang cepat berkat Vite, kombinasi ini menjadi pilihan ideal untuk project modern.
 
 Mulai gunakan Tailwind v4 di project barumu dan rasakan perbedaan developer experience-nya!
+
+## Referensi
+
+- [Tailwind CSS Docs: Installing with Vite](https://tailwindcss.com/docs/installation/using-vite)
+- [Tailwind CSS Docs: Theme variables](https://tailwindcss.com/docs/theme)
+- [Tailwind CSS Docs: Detecting classes in source files](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+- [Tailwind CSS Docs: Editor setup](https://tailwindcss.com/docs/editor-setup)
+- [Tailwind CSS Docs: Upgrade guide](https://tailwindcss.com/docs/upgrade-guide)
+- [Tailwind CSS IntelliSense (GitHub)](https://github.com/tailwindlabs/tailwindcss-intellisense)
+- [Vite Docs: Getting Started](https://vite.dev/guide/)
+- [vite-bundle-analyzer (GitHub)](https://github.com/nonzzz/vite-bundle-analyzer)
