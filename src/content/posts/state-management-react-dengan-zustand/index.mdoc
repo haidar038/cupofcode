@@ -5,12 +5,16 @@ og_image: https://res.cloudinary.com/dpthmmblu/image/upload/v1791105426/og-react
 category: tutorial
 description: "Redux terlalu ribet? Zustand menawarkan state management ringan dengan API sederhana. Pelajari cara implementasi state management React menggunakan Zustand."
 publishDate: 2026-07-15
+updateDate: 2026-12-25
+reviewDate: 2026-12-25
 featured: false
 ---
 
 State management adalah salah satu konsep paling krusial di ekosistem React. Selama bertahun-tahun, Redux menjadi pilihan utama, tapi banyak developer merasa setup-nya terlalu rumit untuk project skala kecil hingga menengah.
 
 Zustand hadir sebagai alternatif minimalis: tanpa boilerplate, tanpa provider, tanpa action type. Cukup store, state, dan aksi.
+
+**Versi yang diuji:** semua contoh di artikel ini sudah di-typecheck (TypeScript mode `strict`) dan dijalankan dengan zustand 5.1, React 19.3, @types/react 19.3, dan TypeScript 7.1.
 
 ## Apa itu Zustand?
 
@@ -34,7 +38,7 @@ interface CounterState {
   reset: () => void;
 }
 
-export const useCounterStore = create<CounterState>((set) => ({
+export const useCounterStore = create<CounterState>()((set) => ({
   count: 0,
   increment: () => set((state) => ({ count: state.count + 1 })),
   decrement: () => set((state) => ({ count: state.count - 1 })),
@@ -43,6 +47,8 @@ export const useCounterStore = create<CounterState>((set) => ({
 ```
 
 Tidak ada `Provider`, tidak ada `reducer`, tidak ada `action creator`. Cukup fungsi `create` yang menerima callback dengan parameter `set`.
+
+Perhatikan tanda kurung ekstra di `create<CounterState>()(...)`. Di TypeScript, dokumentasi Zustand memakai bentuk curried ini: tipe state ditulis lewat generic, lalu state creator dipanggil di kurung kedua. Bentuk ini wajib dipakai begitu kamu menambahkan middleware seperti `persist`: kamu menulis tipe state sendiri, sementara tipe tambahan dari middleware tetap disimpulkan TypeScript. Tanpa kurung ekstra, typecheck gagal.
 
 ## Menggunakan Store di Komponen
 
@@ -71,27 +77,37 @@ Dengan pendekatan selector, komponen hanya re-render ketika bagian state yang di
 Zustand tidak membatasi di mana kamu memanggil `set` — termasuk di dalam async function:
 
 ```typescript
+import { create } from 'zustand';
+
+interface User {
+  id: string;
+  name: string;
+}
+
 interface UserState {
   user: User | null;
   loading: boolean;
   fetchUser: (id: string) => Promise<void>;
 }
 
-export const useUserStore = create<UserState>((set) => ({
+export const useUserStore = create<UserState>()((set) => ({
   user: null,
   loading: false,
-  fetchUser: async (id: string) => {
+  fetchUser: async (id) => {
     set({ loading: true });
     try {
       const res = await fetch(`/api/users/${id}`);
-      const user = await res.json();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const user: User = await res.json();
       set({ user, loading: false });
-    } catch (error) {
+    } catch {
       set({ loading: false });
     }
   },
 }));
 ```
+
+`fetch` tidak melempar error untuk status 404 atau 500, jadi cek `res.ok` dulu. Tanpa cek ini, body error dari server akan tersimpan sebagai `user`.
 
 ## Best Practices
 
@@ -107,6 +123,26 @@ const store = useCounterStore();
 const count = useCounterStore((s) => s.count);
 ```
 
+Zustand membandingkan hasil selector dengan `Object.is`. Kalau selector mengembalikan objek atau array baru, hasilnya selalu dianggap berubah. Di Zustand v5, pola ini bisa membuat komponen terjebak dalam infinite loop dengan error "Maximum update depth exceeded". Untuk mengambil beberapa nilai sekaligus, bungkus selector dengan `useShallow`:
+
+```tsx
+import { useShallow } from 'zustand/react/shallow';
+
+// ❌ Objek baru di setiap pemanggilan selector
+const unstable = useCounterStore((s) => ({
+  count: s.count,
+  increment: s.increment,
+}));
+
+// ✅ useShallow membandingkan isi objek/array secara shallow
+const { count, increment } = useCounterStore(
+  useShallow((s) => ({ count: s.count, increment: s.increment }))
+);
+const [current, reset] = useCounterStore(
+  useShallow((s) => [s.count, s.reset])
+);
+```
+
 #### 2. Pisahkan Store Berdasarkan Domain
 
 Buat store terpisah untuk fitur yang berbeda:
@@ -120,32 +156,62 @@ Buat store terpisah untuk fitur yang berbeda:
 #### 3. Kombinasikan dengan Persist Middleware
 
 ```typescript
-import { persist } from 'zustand/middleware';
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
-export const useThemeStore = create(
+interface ThemeState {
+  theme: 'light' | 'dark';
+  toggle: () => void;
+}
+
+export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
       theme: 'light',
       toggle: () =>
         set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
     }),
-    { name: 'theme-preference' }
+    {
+      name: 'theme-preference', // key di storage
+      storage: createJSONStorage(() => localStorage), // default; bisa diganti sessionStorage
+    }
   )
 );
 ```
 
+Beberapa hal yang perlu diketahui tentang `persist`:
+
+- `storage` default-nya sudah `createJSONStorage(() => localStorage)`. Tulis opsi ini kalau ingin memakai storage lain, misalnya `sessionStorage`.
+- Sejak v5, `persist` tidak lagi menulis state awal ke storage saat store dibuat. Data baru tersimpan setelah ada pemanggilan `set` pertama.
+- Data dari storage langsung dianggap bertipe `ThemeState` tanpa validasi runtime. Kalau datanya bisa rusak atau diubah pengguna, validasi dulu (misalnya dengan Zod) lewat storage kustom.
+- Pakai opsi `partialize` untuk menyimpan sebagian state saja, misalnya hanya `theme` tanpa data sementara.
+
 ## Kapan Harus Pakai Zustand?
 
-| Kondisi | Zustand | Redux |
+| Kondisi | Zustand | Redux (Redux Toolkit) |
 |---------|---------|-------|
 | Project kecil/menengah | ✅ Ideal | ❌ Overkill |
-| Butuh boilerplate minimal | ✅ Sangat cocok | ❌ Banyak setup |
+| Butuh boilerplate minimal | ✅ Sangat cocok | ⚠️ Lebih banyak setup (slice, store, Provider) |
 | Middleware kompleks | ⚠️ Terbatas | ✅ Banyak pilihan |
 | Tim besar dengan standar ketat | ⚠️ Kurang struktur | ✅ Sangat terstruktur |
-| Perlu DevTools | ✅ Built-in | ✅ Redux DevTools |
+| Perlu DevTools | ✅ Lewat middleware `devtools` | ✅ Otomatis lewat `configureStore` |
+
+Kedua kolom memakai ekstensi browser Redux DevTools. Untuk Redux, tim Redux sendiri merekomendasikan Redux Toolkit untuk semua kode baru karena jauh mengurangi boilerplate Redux versi lama.
 
 ## Kesimpulan
 
 Zustand membuktikan bahwa state management tidak harus rumit. Dengan API yang minimalis, performa yang baik, dan fleksibilitas tinggi, Zustand menjadi pilihan tepat untuk project React modern yang ingin menghindari kompleksitas Redux tanpa mengorbankan fitur.
 
 Coba integrasikan Zustand di project selanjutnya dan rasakan sendiri kemudahannya!
+
+## Referensi
+
+- [Zustand Docs: Beginner TypeScript guide](https://zustand.docs.pmnd.rs/learn/guides/beginner-typescript)
+- [Zustand Docs: Advanced TypeScript guide](https://zustand.docs.pmnd.rs/learn/guides/advanced-typescript)
+- [Zustand Docs: Prevent re-renders with useShallow](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow)
+- [Zustand Docs: useShallow](https://zustand.docs.pmnd.rs/reference/hooks/use-shallow)
+- [Zustand Docs: persist](https://zustand.docs.pmnd.rs/reference/middlewares/persist)
+- [Zustand Docs: devtools](https://zustand.docs.pmnd.rs/reference/middlewares/devtools)
+- [Zustand Docs: How to migrate to v5 from v4](https://zustand.docs.pmnd.rs/reference/migrations/migrating-to-v5)
+- [Zustand (GitHub)](https://github.com/pmndrs/zustand)
+- [Redux Docs: Why Redux Toolkit is How To Use Redux Today](https://redux.js.org/introduction/why-rtk-is-redux-today)
