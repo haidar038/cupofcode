@@ -5,12 +5,16 @@ og_image: "https://res.cloudinary.com/dpthmmblu/image/upload/v1791105423/og-node
 category: tips-trik
 description: "Lindungi server Node.js kamu dari serangan umum. Panduan praktis menerapkan CORS, Helmet, Rate Limiting, dan teknik keamanan esensial lainnya."
 publishDate: 2026-07-20
+updateDate: 2026-12-25
+reviewDate: 2026-12-25
 featured: false
 ---
 
 Keamanan sering kali menjadi afterthought dalam pengembangan backend. Padahal, server yang tidak diamankan dengan benar bisa menjadi pintu masuk bagi attacker untuk mencuri data pengguna atau merusak sistem.
 
 Artikel ini membahas praktik keamanan esensial yang wajib diterapkan di setiap aplikasi Node.js.
+
+Contoh kode di bawah sudah diuji di Node.js 26 dengan Express 5, helmet 9, cors 2, express-rate-limit 8, zod 4, argon2 0.45, bcrypt 6, dan pg 8.
 
 ## 1. Gunakan Helmet untuk Security Headers
 
@@ -28,11 +32,14 @@ const app = express();
 app.use(helmet());
 ```
 
-Helmet mengaktifkan header seperti:
-- `X-Content-Type-Options: nosniff` — mencegah MIME sniffing
-- `X-Frame-Options: DENY` — mencegah clickjacking
-- `Strict-Transport-Security` — memaksa koneksi HTTPS
-- `X-XSS-Protection` — perlindungan XSS dasar
+Dengan konfigurasi default, Helmet menyetel belasan header, di antaranya:
+- `Content-Security-Policy`: membatasi asal script, style, dan resource lain sehingga serangan XSS lebih sulit
+- `X-Content-Type-Options: nosniff`: mencegah MIME sniffing
+- `X-Frame-Options: SAMEORIGIN`: mencegah clickjacking dari domain lain
+- `Strict-Transport-Security`: memaksa browser memakai HTTPS
+- `X-XSS-Protection: 0`: mematikan filter XSS lama di browser yang justru bisa membuka celah baru. Perlindungan XSS sekarang ditangani CSP.
+
+Helmet juga menghapus header `X-Powered-By` bawaan Express. Default CSP-nya cukup ketat, jadi sesuaikan direktifnya kalau aplikasimu memuat script atau font dari domain lain.
 
 ## 2. Terapkan CORS dengan Ketat
 
@@ -67,14 +74,14 @@ npm install express-rate-limit
 ```
 
 ```typescript
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 menit
-  max: 100, // maksimal 100 request per window
+  limit: 100, // maksimal 100 request per window
   message: { error: 'Terlalu banyak request, coba lagi nanti.' },
-  standardHeaders: true,
-  legacyHeaders: false,
+  standardHeaders: 'draft-8', // header RateLimit standar
+  legacyHeaders: false, // matikan header X-RateLimit-* lama
 });
 
 app.use('/api/', limiter);
@@ -85,12 +92,14 @@ Untuk endpoint login, buat pembatas yang lebih ketat:
 ```typescript
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5, // hanya 5 percobaan login
-  message: { error: 'Terlalu banyak percobaan login. Akun sementara dikunci.' },
+  limit: 5, // hanya 5 percobaan login
+  message: { error: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.' },
 });
 
 app.use('/api/auth/login', loginLimiter);
 ```
+
+Opsi `limit` menggantikan `max` dari versi lama. Pembatas ini menghitung per IP, bukan per akun. Kalau server berjalan di belakang proxy atau load balancer (Nginx, Cloudflare, dan kebanyakan hosting), set `app.set('trust proxy', 1)` sesuai jumlah proxy. Tanpa itu, semua user terbaca dengan IP proxy yang sama dan ikut terblokir bersamaan.
 
 ## 4. Validasi Input dengan Zod
 
@@ -103,8 +112,10 @@ npm install zod
 ```typescript
 import { z } from 'zod';
 
+app.use(express.json()); // tanpa ini, req.body undefined
+
 const createUserSchema = z.object({
-  email: z.string().email('Email tidak valid'),
+  email: z.email('Email tidak valid'),
   password: z.string().min(8, 'Password minimal 8 karakter'),
   name: z.string().min(2).max(100),
   age: z.number().int().positive().optional(),
@@ -115,12 +126,16 @@ app.post('/api/users', (req, res) => {
   if (!result.success) {
     return res.status(400).json({
       error: 'Validasi gagal',
-      details: result.error.flatten().fieldErrors,
+      details: z.flattenError(result.error).fieldErrors,
     });
   }
   // Lanjutkan logika bisnis dengan data yang sudah tervalidasi
+  const user = result.data;
+  res.status(201).json({ email: user.email });
 });
 ```
+
+Di Zod 4, validator format seperti email pindah ke level atas (`z.email()`), dan method `error.flatten()` diganti fungsi `z.flattenError()` (untuk schema bersarang, pakai `z.treeifyError()`). Bentuk lama `z.string().email()` dan `error.flatten()` masih jalan, tapi sudah deprecated.
 
 ## 5. Lindungi Data Sensitif
 
@@ -128,23 +143,60 @@ app.post('/api/users', (req, res) => {
 
 Jangan pernah hardcode secret di kode:
 
-```typescript
-// .env
+```bash
+# .env
 DATABASE_URL=postgresql://user:pass@localhost:5432/db
 JWT_SECRET=your-256-bit-secret
 API_KEY=sk-proj-xxxxx
 ```
 
+Node.js sudah bisa membaca file `.env` sendiri, tanpa package tambahan. Fitur ini berstatus stabil sejak Node.js 22.21.0 dan 24.10.0, serta di Node.js 26. Jadi semua lini LTS yang masih didukung (22, 24, 26) bisa memakainya, asal minor version-nya tidak tertinggal. Cara paling sederhana lewat flag saat menjalankan aplikasi:
+
+```bash
+node --env-file=.env server.js
+```
+
+Atau muat dari dalam kode:
+
 ```typescript
-import 'dotenv/config';
+import { loadEnvFile } from 'node:process';
+
+loadEnvFile(); // membaca ./.env
 
 const dbUrl = process.env.DATABASE_URL;
 if (!dbUrl) throw new Error('DATABASE_URL tidak ditemukan');
 ```
 
+Beberapa hal yang perlu diingat:
+- Variabel yang sudah ada di environment tidak ditimpa oleh isi `.env`. Ini cocok untuk production, karena secret biasanya diset lewat dashboard hosting atau secret manager.
+- `--env-file` melempar error kalau file tidak ada. Pakai `--env-file-if-exists=.env` kalau di production file itu memang tidak dipakai.
+- Masukkan `.env` ke `.gitignore` dan jangan pernah commit secret. Package `dotenv` masih bisa dipakai kalau kamu harus mendukung Node.js versi lama.
+
 ### Hash Password
 
-Gunakan bcrypt untuk menyimpan password:
+Untuk aplikasi baru, gunakan Argon2id. OWASP menempatkannya sebagai pilihan pertama untuk menyimpan password:
+
+```bash
+npm install argon2
+```
+
+```typescript
+import * as argon2 from 'argon2';
+
+// Konfigurasi minimum OWASP: memori 19 MiB, 2 iterasi, parallelism 1
+const hashedPassword = await argon2.hash(password, {
+  type: argon2.argon2id,
+  memoryCost: 19456, // dalam KiB
+  timeCost: 2,
+  parallelism: 1,
+});
+
+const isValid = await argon2.verify(hashedPassword, inputPassword);
+```
+
+Salt dibuat otomatis, dan parameternya ikut tersimpan di string hash (`$argon2id$v=19$m=19456,t=2,p=1$...`). Kalau opsi dihilangkan, package `argon2` memakai default yang lebih berat (64 MiB, 3 iterasi, parallelism 4), yang juga memenuhi rekomendasi OWASP. Ukur waktu hash di server kamu: targetnya tetap di bawah satu detik per login. Saat nanti menaikkan parameter, `argon2.needsRehash(hash, opsiBaru)` membantu menandai hash lama yang perlu dibuat ulang ketika user login.
+
+Kalau sistemmu sudah memakai bcrypt, tidak perlu panik. bcrypt masih bisa diterima untuk sistem lama dengan work factor minimal 10:
 
 ```bash
 npm install bcrypt
@@ -153,23 +205,32 @@ npm install bcrypt
 ```typescript
 import bcrypt from 'bcrypt';
 
+// bcrypt hanya memakai 72 byte pertama, sisanya diabaikan diam-diam
+if (Buffer.byteLength(password, 'utf8') > 72) {
+  throw new Error('Password maksimal 72 byte');
+}
+
 const saltRounds = 12;
 const hashedPassword = await bcrypt.hash(password, saltRounds);
 const isValid = await bcrypt.compare(inputPassword, hashedPassword);
 ```
 
+Batas 72 itu dalam byte, bukan karakter. Password dengan emoji atau huruf non-Latin bisa melewati 72 byte walau jumlah karakternya lebih sedikit.
+
 ## 6. SQL Injection Prevention
 
-Gunakan parameterized query atau ORM:
+Gunakan parameterized query atau ORM. Contoh ini memakai `pg` (node-postgres) yang placeholder-nya `$1`, `$2`, dan seterusnya:
 
 ```typescript
 // ❌ Rentan SQL Injection
-const query = `SELECT * FROM users WHERE email = '${email}'`;
+const unsafeQuery = `SELECT * FROM users WHERE email = '${email}'`;
 
 // ✅ Aman dengan parameterized query
-const query = 'SELECT * FROM users WHERE email = $1';
-const result = await db.query(query, [email]);
+const safeQuery = 'SELECT * FROM users WHERE email = $1';
+const result = await db.query(safeQuery, [email]);
 ```
+
+Dengan parameterized query, nilai `email` dikirim terpisah dari teks SQL, jadi input seperti `' OR '1'='1` tidak bisa mengubah struktur query.
 
 ## Checklist Keamanan Minimum
 
@@ -180,7 +241,7 @@ const result = await db.query(query, [email]);
 | Rate limiting aktif |
 | Input validation (Zod/Joi) |
 | Environment variables untuk secret |
-| Password di-hash (bcrypt) |
+| Password di-hash (Argon2id, atau bcrypt untuk sistem lama) |
 | SQL injection prevention |
 | HTTPS aktif (production) |
 | Dependencies di-audit rutin |
@@ -197,3 +258,21 @@ npm audit fix
 Keamanan bukanlah fitur sekali jadi, melainkan proses berkelanjutan. Dengan menerapkan praktik di atas, kamu sudah membangun fondasi keamanan yang kokoh untuk aplikasi Node.js-mu.
 
 Mulailah dari yang kecil: pasang Helmet, aktifkan CORS, dan validasi input. Sisanya bisa ditambahkan secara bertahap seiring kebutuhan.
+
+## Referensi
+
+- [OWASP Cheat Sheet Series: Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+- [OWASP Cheat Sheet Series: SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
+- [Node.js Docs: `--env-file`](https://nodejs.org/api/cli.html#--env-filefile)
+- [Node.js Docs: `process.loadEnvFile()`](https://nodejs.org/api/process.html#processloadenvfilepath)
+- [Node.js Releases](https://nodejs.org/en/about/previous-releases)
+- [Helmet (README dan daftar header default)](https://github.com/helmetjs/helmet)
+- [Express: middleware cors](https://expressjs.com/en/resources/middleware/cors.html)
+- [express-rate-limit: dokumentasi](https://express-rate-limit.mintlify.app/overview)
+- [express-rate-limit: Troubleshooting Proxy Issues](https://express-rate-limit.mintlify.app/guides/troubleshooting-proxy-issues)
+- [Zod 4: Migration guide](https://zod.dev/v4/changelog)
+- [Zod: Formatting errors](https://zod.dev/error-formatting)
+- [node-argon2](https://github.com/ranisalt/node-argon2)
+- [node.bcrypt.js](https://github.com/kelektiv/node.bcrypt.js)
+- [node-postgres: Queries](https://node-postgres.com/features/queries)
+- [npm Docs: npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit)
