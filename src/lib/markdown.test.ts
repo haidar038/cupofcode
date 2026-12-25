@@ -95,6 +95,11 @@ describe("renderProse", () => {
     expect(table).toContain("<tbody><tr><td>1</td><td>2</td></tr></tbody>");
   });
 
+  test("keeps escaped pipes inside table cells", () => {
+    const table = renderProse("| Prop | Tipe |\n|---|---|\n| columns | `3 \\| 4` |");
+    expect(table).toContain("<tr><td>columns</td><td><code>3 | 4</code></td></tr>");
+  });
+
   test("blocks script URLs in links and images", () => {
     const html = renderProse("[klik](javascript:alert(1)) ![x](JaVaScRiPt:alert(1)) [ok](https://cupofcode.cc)");
     expect(html.toLowerCase()).not.toContain("javascript:");

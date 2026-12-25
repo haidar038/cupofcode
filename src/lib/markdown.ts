@@ -390,9 +390,10 @@ function renderTable(lines: string[]): string {
   const rows = lines.map((line) =>
     line
       .replace(/^\s*\|/, "")
-      .replace(/\|\s*$/, "")
-      .split("|")
-      .map((cell) => cell.trim()),
+      .replace(/(?<!\\)\|\s*$/, "")
+      // GFM: `\|` is a literal pipe inside a cell (also inside code spans).
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.trim().replace(/\\\|/g, "|")),
   );
 
   const isSeparator = (cells: string[]) =>

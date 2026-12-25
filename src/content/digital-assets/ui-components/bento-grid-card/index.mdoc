@@ -7,22 +7,38 @@ type: component
 isFree: true
 format: React + Tailwind CSS
 downloadUrl: /downloads/bento-grid-card.zip
+reviewDate: 2026-12-25
 ---
 
 Komponen grid asimetris bergaya bento box yang modern, cocok untuk halaman portofolio, fitur produk, atau dashboard.
 
 ## Fitur
 
-- Grid asimetris 3 kolom dengan span fleksibel
+- Grid asimetris 3 atau 4 kolom dengan span fleksibel
 - Animasi hover yang halus
-- 100% responsive (mobile-first)
-- Dark mode ready
+- Responsive mobile-first: satu kolom di mobile, span berlaku mulai breakpoint `md`
+- Dark mode ready lewat variant `dark:` Tailwind (default mengikuti tema sistem)
 - Variasi warna preset
 
 ## Instalasi
 
+Komponen ini untuk project React + Tailwind CSS v4. Diuji dengan React 19.3, Tailwind CSS 4.3 (`@tailwindcss/vite`), Vite 8, TypeScript 7, lucide-react 1.96, clsx 2.1, dan tailwind-merge 3.7.
+
 ```bash
 npm install lucide-react clsx tailwind-merge
+```
+
+### Helper `cn`
+
+Komponen mengimpor `cn` dari `@/lib/utils`. Kalau project belum punya, buat `src/lib/utils.ts` berisi helper standar berikut, lalu pastikan alias `@/` mengarah ke `src/` di `tsconfig.json` (`paths`) dan `vite.config.ts` (`resolve.alias`).
+
+```ts
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 ```
 
 ## Props
@@ -31,7 +47,7 @@ npm install lucide-react clsx tailwind-merge
 |------|------|---------|-----------|
 | items | `BentoItem[]` | — | Array item yang akan ditampilkan |
 | className | `string` | `''` | Class tambahan untuk kustomisasi |
-| columns | `3 \ 4` | `3` | Jumlah kolom grid |
+| columns | `3 \| 4` | `3` | Jumlah kolom grid (mulai breakpoint `md`) |
 
 ### BentoItem
 
@@ -63,25 +79,33 @@ interface BentoGridProps {
   columns?: 3 | 4;
 }
 
-const colorMap: Record<string, string> = {
-  yellow: 'bg-amber-400 text-white',
-  dark: 'bg-neutral-900 text-white',
-  white: 'bg-white text-neutral-900 border border-neutral-200',
-  green: 'bg-emerald-500 text-white',
+// Nama class harus utuh (bukan `md:grid-cols-${columns}`) agar terdeteksi Tailwind.
+const columnsMap: Record<NonNullable<BentoGridProps['columns']>, string> = {
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-4',
 };
 
-const spanMap: Record<string, string> = {
+const colorMap: Record<BentoItem['color'], string> = {
+  yellow: 'bg-amber-400 text-neutral-950',
+  dark: 'bg-neutral-900 text-white dark:bg-neutral-800',
+  white: 'bg-white text-neutral-900 border border-neutral-200 dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-800',
+  green: 'bg-emerald-500 text-neutral-950',
+};
+
+// Di mobile semua card satu kolom; span baru berlaku mulai breakpoint md.
+const spanMap: Record<BentoItem['span'], string> = {
   '1x1': 'col-span-1 row-span-1',
-  '2x1': 'col-span-2 row-span-1',
-  '1x2': 'col-span-1 row-span-2',
-  '2x2': 'col-span-2 row-span-2',
+  '2x1': 'col-span-1 md:col-span-2',
+  '1x2': 'col-span-1 md:row-span-2',
+  '2x2': 'col-span-1 md:col-span-2 md:row-span-2',
 };
 
 export function BentoGrid({ items, className, columns = 3 }: BentoGridProps) {
   return (
     <div
       className={cn(
-        `grid grid-cols-1 md:grid-cols-${columns} gap-4`,
+        'grid grid-cols-1 gap-4',
+        columnsMap[columns],
         className
       )}
     >
@@ -115,7 +139,7 @@ export function BentoGrid({ items, className, columns = 3 }: BentoGridProps) {
 
 ```tsx
 import { BentoGrid } from '@/components/ui/bento-grid-card';
-import { Code2, Palette, Sparkles, Globe, Zap, Shield } from 'lucide-react';
+import { CodeXml, Palette, Sparkles, Zap } from 'lucide-react';
 
 const items = [
   {
@@ -128,7 +152,7 @@ const items = [
   {
     title: 'Clean Code',
     description: 'TypeScript-first with strict typing and best practices.',
-    icon: Code2,
+    icon: CodeXml,
     color: 'dark' as const,
     span: '1x1' as const,
   },
@@ -164,9 +188,10 @@ export function FeatureGrid() {
 │                 ├─────────────┤
 │                 │   Stat 2    │
 │                 │   (1x1)     │
-├─────────────────┴─────────────┤
-│   Bottom Feature (2x1)        │
-└───────────────────────────────┘
+├─────────────────┼─────────────┤
+│ Bottom Feature  │   Stat 3    │
+│ (2x1)           │   (1x1)     │
+└─────────────────┴─────────────┘
 ```
 
 ### Layout 4 Kolom
