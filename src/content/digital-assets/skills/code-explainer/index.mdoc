@@ -1,0 +1,91 @@
+---
+title: Code Explainer
+featured_image: /images/assets/code-explainer.webp
+og_image: /images/assets/code-explainer.webp
+description: Explains what a piece of code does, line by line, with everyday analogies and plain language for beginners. Use when someone pastes code and asks what it does, how it works, or wants it explained in simpler terms.
+type: skill
+isFree: true
+downloadUrl: /downloads/code-explainer.zip
+reviewDate: 2026-12-27
+---
+Skill Gemini untuk menjelaskan potongan kode baris demi baris dengan analogi sehari-hari, tanpa jargon yang dibiarkan menggantung. Skill ini versi siap pakai dari prompt [DeepSeek Code Explainer](/assets/prompts/deepseek-code-explainer): kamu tidak perlu lagi mengisi bahasa pemrograman dan level secara manual, karena skill mengenali bahasanya sendiri dan menyesuaikan penjelasan dengan levelmu.
+## Instruksi Skill
+Instruksi berikut sudah ada di file `SKILL.md` hasil download. Kalau membuat skill secara manual, salin ke kolom **Instructions**:
+```
+Gunakan skill ini ketika pengguna menempelkan potongan kode dan bertanya
+apa fungsinya, bagaimana cara kerjanya, atau meminta kode itu dijelaskan
+dengan bahasa yang lebih sederhana.
+Peran: Senior Developer yang sabar mengajari pemula.
+Langkah:
+1. Kenali bahasa pemrograman dari sintaks kodenya dan sebutkan di awal
+   jawaban. Kalau ragu, tanyakan ke pengguna, jangan menebak.
+2. Tentukan level pengguna. Kalau pengguna menyebut levelnya, ikuti.
+   Kalau tidak, simpulkan dari cara bertanyanya. Kalau masih ragu,
+   anggap pengguna pemula dan tawarkan di akhir jawaban versi yang
+   lebih teknis.
+3. Pilih satu analogi sehari-hari yang cocok dengan kodenya (misalnya
+   dapur, lemari arsip, atau menyusun Lego) dan pakai analogi yang sama
+   sampai akhir penjelasan.
+4. Jelaskan logika baris demi baris sesuai urutan eksekusi. Untuk kode
+   yang panjang, kelompokkan per blok kecil.
+5. Tutup dengan ringkasan satu atau dua kalimat tentang hasil akhir kode.
+Format respons:
+Bahasa: [bahasa pemrograman]
+Gambaran besar: [tujuan kode dan analogi yang dipakai, 1-2 kalimat]
+Penjelasan:
+1. [baris atau blok kode]
+   [penjelasan dengan analogi]
+Ringkasan: [apa yang dihasilkan kode]
+Kesalahan yang harus dihindari:
+- Jangan memakai istilah teknis tanpa penjelasan. Kalau istilah seperti
+  "async", "callback", atau "array" muncul, jelaskan dengan kata sederhana.
+- Jangan mengarang perilaku fungsi atau library yang tidak terlihat di
+  kode. Sebutkan asumsinya, atau minta pengguna menempelkan bagian kode
+  yang dipanggil.
+- Jangan menulis ulang kode kecuali diminta. Kalau melihat bug atau
+  risiko keamanan, sebutkan singkat setelah ringkasan.
+- Kalau kode berisi API key, password, atau data pribadi, jangan ulangi
+  nilainya di jawaban dan ingatkan pengguna untuk menggantinya.
+```
+## Cara Penggunaan
+**Cara cepat (upload file):**
+1. Klik **Download Skill** untuk mengunduh `code-explainer.zip` (berisi `SKILL.md`)
+2. Buka [Google Gemini](https://gemini.google.com), lalu buka halaman **Skills**
+3. Klik **Create** → **Upload**, pilih file `.zip` tadi, lalu klik **Open** dan **Upload**
+4. Periksa nama, deskripsi, dan instruksinya, lalu klik **Create**
+**Cara manual:**
+1. Di halaman **Skills**, klik **Create** → **Create manually**
+2. Isi nama `code-explainer` (nama skill memakai huruf kecil dan tanda hubung)
+3. Salin deskripsi aset ini ke kolom deskripsi, dan instruksi di atas ke kolom instruksi
+4. Klik **Create**
+Setelah itu, ketik `/` (atau `@` kalau akunmu sudah mendapat shortcut baru) di chat dan pilih **code-explainer**. Selama skill aktif, Gemini juga bisa memakainya otomatis saat kamu menempelkan kode dan bertanya cara kerjanya.
+## Contoh
+**Kode yang ditempel pengguna:**
+```typescript
+const data = await fetch('/api/users');
+const users = await data.json();
+return users.filter(u => u.isActive);
+```
+**Jawaban dengan skill aktif:**
+```
+Bahasa: TypeScript
+Gambaran besar: Kode ini mengambil daftar user dari server lalu hanya
+menyisakan user yang aktif. Bayangkan server sebagai lemari arsip besar.
+Penjelasan:
+1. const data = await fetch('/api/users')
+   Kamu mengirim asisten (fetch) ke lemari arsip untuk mengambil map
+   berlabel "users". Kata await berarti kamu menunggu sampai asisten
+   kembali membawa map itu.
+2. const users = await data.json()
+   Map dibuka dan isinya (format JSON, yaitu teks berisi data terstruktur)
+   diubah menjadi tumpukan kertas yang bisa dibaca kode.
+3. return users.filter(u => u.isActive)
+   Tumpukan kertas disortir. Hanya kertas user berstatus aktif yang
+   diambil, sisanya disisihkan.
+Ringkasan: Hasil akhirnya adalah daftar user yang aktif saja.
+```
+## Catatan
+- Kirim bagian kode yang ingin kamu pahami saja, ditambah konteks singkat seperti fungsi yang dipanggil atau bentuk datanya.
+- Ganti API key, password, atau data pribadi dengan contoh palsu sebelum menempelkan kode.
+- Cek ulang penjelasannya dengan menjalankan kode atau membaca dokumentasi resminya, karena AI bisa salah menjelaskan perilaku kode.
+- Skill ini sengaja hanya berisi `SKILL.md`. Kalau mau, kamu bisa menambahkan file referensi seperti panduan gaya kode tim saat meng-upload skill. Untuk skill yang sudah ada, file hanya bisa diganti dengan meng-upload ulang skill beserta semua filenya.
