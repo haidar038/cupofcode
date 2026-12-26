@@ -1,0 +1,247 @@
+---
+title: "Cara Membuat Skill dengan SKILL.md untuk Gemini dan Tool AI Lain"
+featured_image: /images/posts/cara-membuat-skill-dengan-skill-md.webp
+og_image: /images/posts/cara-membuat-skill-dengan-skill-md.webp
+category: tutorial
+description: "Pelajari format SKILL.md: struktur folder, aturan nama, deskripsi yang memicu skill otomatis, contoh lengkap, lalu upload ke Gemini dan pakai di Claude, Codex, Copilot, atau Gemini CLI."
+publishDate: 2026-12-26
+reviewDate: 2026-12-26
+featured: false
+---
+Membuat skill lewat form di Gemini sudah cukup untuk instruksi sederhana. Kalau Anda ingin menyimpan skill sebagai file, membaginya ke orang lain, atau memakainya di lebih dari satu tool AI, Anda perlu memahami format di baliknya: file `SKILL.md`.
+
+Artikel ini membahas cara menulis `SKILL.md` dari nol, mengemasnya, meng-upload-nya ke Gemini, lalu memakai file yang sama di tool lain yang mendukung format ini. Untuk panduan langkah demi langkah di tampilan Gemini, baca [Panduan Lengkap: Cara Membuat Skills di Gemini](/posts/cara-membuat-skills-di-gemini).
+
+## Apa Itu Skill dan File SKILL.md?
+
+Skill adalah sekumpulan instruksi yang dipakai ulang untuk satu jenis tugas, misalnya meringkas notulen rapat atau menjelaskan kode. Dalam bentuk file, sebuah skill adalah **folder** yang minimal berisi satu file bernama `SKILL.md`.
+
+Format ini mengikuti **Agent Skills**, spesifikasi terbuka yang dipakai oleh beberapa tool AI. Karena itu, satu `SKILL.md` yang ditulis sesuai spesifikasi bisa dipakai di Gemini, Claude, Codex, GitHub Copilot, dan Gemini CLI, dengan sedikit perbedaan di tiap tool.
+
+AI tidak membaca semua isi skill sekaligus. Gemini, misalnya, hanya memeriksa **nama dan deskripsi** untuk menilai apakah skill relevan. Instruksi lengkap baru dibaca saat skill dipakai, dan file tambahan hanya dibuka kalau dibutuhkan. Inilah alasan deskripsi menjadi bagian terpenting.
+
+## Struktur Folder Skill
+
+```text
+ringkas-catatan-rapat/
+├── SKILL.md        # wajib: metadata + instruksi
+├── references/     # opsional: dokumen pendukung
+├── assets/         # opsional: template, gambar, data
+└── scripts/        # opsional: kode yang bisa dijalankan
+```
+
+Hanya `SKILL.md` yang wajib. Folder lain bersifat opsional. Untuk skill pertama, cukup satu file `SKILL.md`.
+
+## Format SKILL.md
+
+`SKILL.md` adalah file Markdown yang diawali **frontmatter YAML**, yaitu blok metadata di antara dua baris `---`. Setelah frontmatter, tulis instruksinya dalam Markdown biasa.
+
+```markdown
+---
+name: nama-skill
+description: Apa yang dilakukan skill ini dan kapan dipakai.
+---
+
+Instruksi untuk AI ditulis di sini.
+```
+
+Field frontmatter menurut spesifikasi Agent Skills:
+
+| Field | Wajib | Aturan |
+| --- | --- | --- |
+| `name` | Ya | Maksimal 64 karakter, hanya huruf kecil, angka, dan tanda hubung. |
+| `description` | Ya | 1 sampai 1.024 karakter. Menjelaskan apa yang dilakukan skill dan kapan dipakai. |
+| `license` | Tidak | Nama lisensi atau nama file lisensi di dalam folder skill. |
+| `compatibility` | Tidak | Maksimal 500 karakter. Kebutuhan lingkungan, misalnya akses internet atau tool tertentu. |
+| `metadata` | Tidak | Pasangan kunci dan nilai (teks) untuk data tambahan, misalnya penulis dan versi. |
+| `allowed-tools` | Tidak | Daftar tool yang boleh dipakai tanpa konfirmasi. Masih eksperimental dan dukungannya berbeda antar tool. |
+
+Sebagian besar skill hanya butuh `name` dan `description`.
+
+### Aturan Nama Skill
+
+Nama skill harus:
+
+- Memakai huruf kecil, angka, dan tanda hubung saja (`a-z`, `0-9`, `-`).
+- Tidak diawali atau diakhiri tanda hubung, dan tidak memuat dua tanda hubung berurutan (`--`).
+- Sama dengan nama folder skill-nya.
+
+Contoh yang valid: `ringkas-catatan-rapat`, `code-review`. Contoh yang tidak valid: `Ringkas-Rapat` (huruf besar), `-ringkas` (diawali tanda hubung), `ringkas--rapat` (tanda hubung ganda).
+
+Google menyarankan nama yang diawali kata kerja dan menghindari kata umum seperti *helper*, *tools*, atau *data*. Jadi `ringkas-catatan-rapat` lebih baik daripada `data-rapat`.
+
+## Menulis Deskripsi agar Skill Dipakai Otomatis
+
+Gemini memutuskan apakah sebuah skill relevan hanya dari nama dan deskripsinya. Deskripsi yang terlalu umum membuat skill tidak terpakai saat dibutuhkan. Panduan Google untuk deskripsi:
+
+- **Mulai dengan apa yang dilakukan skill**, ditulis sebagai orang ketiga. Hindari "Saya bisa membantu Anda..." atau "Anda bisa memakai ini untuk...".
+- **Sebutkan situasi pemakaiannya** dengan kalimat yang diawali "Gunakan saat..." (dalam bahasa Inggris, *Use when...*).
+- **Buat ringkas**, cukup satu atau dua kalimat, dan tetap di bawah batas 1.024 karakter.
+
+Sertakan juga kata-kata yang kemungkinan besar muncul di *prompt* pengguna. Bandingkan:
+
+- Kurang baik: `Membantu soal rapat.`
+- Lebih baik: `Meringkas catatan atau transkrip rapat menjadi keputusan, tugas, dan pertanyaan yang belum terjawab. Gunakan saat pengguna menempelkan notulen, catatan meeting, atau transkrip rapat dan meminta ringkasan atau daftar tindak lanjut.`
+
+## Menulis Instruksi yang Efektif
+
+Isi `SKILL.md` setelah frontmatter adalah instruksi. Spesifikasi tidak mengatur formatnya, tetapi beberapa pola terbukti membantu:
+
+- **Tulis kapan skill dipakai** di awal instruksi, sejalan dengan deskripsi.
+- **Buat ringkas, seperti contekan, bukan buku manual.** Tulis langkah kerja, aturan format, dan kesalahan yang harus dihindari. Hal yang sudah dikuasai AI tidak perlu dijelaskan.
+- **Ajarkan jenis tugasnya, bukan satu kasus.** Instruksi untuk "semua notulen rapat" lebih berguna daripada instruksi untuk "rapat tim hari Senin".
+- **Sertakan template atau contoh output** jika formatnya penting.
+- **Tambahkan bagian kesalahan yang harus dihindari**, misalnya larangan menulis data pribadi.
+- **Tentukan apa yang dilakukan saat informasi kurang**, misalnya bertanya ke pengguna alih-alih menebak.
+- **Jaga panjangnya.** Spesifikasi Agent Skills menyarankan `SKILL.md` di bawah 500 baris. Pindahkan materi referensi yang panjang ke file terpisah, misalnya `references/panduan.md`, lalu sebut file itu dari instruksi.
+
+## Contoh Lengkap: Skill `ringkas-catatan-rapat`
+
+Simpan file berikut sebagai `ringkas-catatan-rapat/SKILL.md`:
+
+```markdown
+---
+name: ringkas-catatan-rapat
+description: Meringkas catatan atau transkrip rapat menjadi keputusan, tugas, dan pertanyaan yang belum terjawab. Gunakan saat pengguna menempelkan notulen, catatan meeting, atau transkrip rapat dan meminta ringkasan atau daftar tindak lanjut.
+---
+
+# Ringkas Catatan Rapat
+
+Gunakan skill ini saat pengguna menempelkan catatan, notulen, atau
+transkrip rapat dan meminta ringkasan atau daftar tindak lanjut.
+
+## Langkah
+
+1. Baca seluruh catatan sebelum menulis apa pun.
+2. Kelompokkan isinya menjadi keputusan, tugas, dan pertanyaan terbuka.
+3. Untuk setiap tugas, catat penanggung jawab dan tenggat waktunya.
+4. Tulis hasilnya dengan format di bawah.
+
+## Format
+
+**Ringkasan:** [2-3 kalimat tentang tujuan dan hasil rapat]
+
+**Keputusan:**
+- [keputusan]
+
+**Tugas:**
+| Tugas | Penanggung jawab | Tenggat |
+| --- | --- | --- |
+| [tugas] | [nama] | [tanggal] |
+
+**Pertanyaan terbuka:**
+- [hal yang belum diputuskan atau belum jelas]
+
+## Kesalahan yang harus dihindari
+
+- Jangan menambahkan keputusan atau tugas yang tidak ada di catatan.
+- Jangan menulis email atau nomor telepon peserta kecuali diminta.
+
+## Kalau informasi kurang
+
+- Kalau tugas tidak punya penanggung jawab atau tenggat, tulis
+  "belum ditentukan" di tabel dan masukkan ke pertanyaan terbuka.
+  Jangan menebak.
+```
+
+Contoh ini hanya memakai `name` dan `description`, nama skill sama dengan nama foldernya, dan deskripsinya 230 karakter. Artinya file ini valid menurut spesifikasi Agent Skills dan bisa dipakai di semua tool yang dibahas di bawah.
+
+Ingin contoh lain yang siap pakai? Unduh skill [UX Writing Assistant](/assets/skills/ux-writing-assistant) atau [Code Explainer](/assets/skills/code-explainer). Masing-masing berisi satu `SKILL.md` yang bisa langsung Anda pelajari atau upload.
+
+## Mengemas Skill: Folder atau File .zip
+
+Setelah `SKILL.md` siap, ada tiga cara mengemasnya:
+
+- **File `SKILL.md` saja**, untuk skill tanpa file tambahan.
+- **Folder skill**, berisi `SKILL.md` dan file pendukungnya.
+- **File `.zip`**, berguna untuk dibagikan atau diunduh.
+
+Struktur `.zip` yang diminta berbeda antar tool. Gemini meminta `SKILL.md` berada di folder utama, dan file `.zip` aset skill di cupofcode memakai struktur ini (`SKILL.md` langsung di dalam `.zip`). Claude.ai justru meminta `.zip` berisi folder skill, bukan file yang langsung berada di dalam `.zip`. Bagian tentang Claude di bawah menjelaskan cara menyesuaikannya.
+
+Sebelum mengemas, hapus file tersembunyi seperti `.DS_Store` atau `.pyc`. Google menyebut file biner tersembunyi seperti ini bisa membuat upload gagal.
+
+## Upload SKILL.md ke Gemini
+
+1. Buka [Google Gemini](https://gemini.google.com) lalu buka halaman **Skills**.
+2. Klik **Create** → **Upload**.
+3. Pilih file `SKILL.md`, folder skill, atau file `.zip`, lalu klik **Open**.
+4. Jika perlu, tambahkan file referensi, lalu klik **Upload**.
+5. Periksa nama, deskripsi, dan instruksinya, lalu klik **Create**.
+
+Hal yang perlu diperhatikan saat upload ke Gemini:
+
+- **Ukuran total** semua file maksimal 100 MB.
+- **Jenis file** yang didukung adalah file berbasis teks dan dokumen umum, misalnya `.md`, `.txt`, `.pdf`, `.docx`, `.csv`, `.json`, `.yaml`, `.py`, `.js`, `.html`, dan gambar seperti `.png` atau `.webp`. Beberapa format kode tidak didukung, termasuk `.ts`, `.tsx`, `.jsx`, `.php`, dan `.sql`, begitu juga arsip di dalam skill, audio, dan video.
+- **Script** di dalam skill tidak boleh mengakses internet atau melakukan aksi ke situs luar.
+- **File referensi** hanya bisa ditambahkan saat upload. Untuk mengganti file di skill yang sudah ada, upload ulang seluruh skill beserta filenya.
+
+Setelah dibuat, panggil skill dengan mengetik `/` (atau `@`, tergantung versi aplikasi) di chat. Selama skill aktif, Gemini juga bisa memakainya otomatis saat *prompt* Anda cocok dengan deskripsinya.
+
+## Memakai SKILL.md yang Sama di Tool Lain
+
+Tool berikut menyatakan di dokumentasi resminya bahwa mereka mendukung skill berbasis `SKILL.md` atau spesifikasi Agent Skills:
+
+| Tool | Tempat skill disimpan | Cara memanggil |
+| --- | --- | --- |
+| Claude (claude.ai) | Upload `.zip` lewat daftar skills di Claude | Otomatis saat relevan |
+| Claude Code | `~/.claude/skills/<nama>/` (pribadi) atau `.claude/skills/<nama>/` (proyek) | Otomatis, atau `/nama-skill` |
+| ChatGPT dan Codex | `~/.agents/skills/` (pengguna) atau `.agents/skills/` di repository | Otomatis, `@` di ChatGPT, `$` di Codex |
+| GitHub Copilot | `~/.copilot/skills/` atau `~/.agents/skills/` (pribadi), `.github/skills/`, `.claude/skills/`, atau `.agents/skills/` (proyek) | Otomatis berdasarkan deskripsi |
+| Gemini CLI | `~/.gemini/skills/` atau `~/.agents/skills/` (pengguna), `.gemini/skills/` atau `.agents/skills/` (workspace) | Otomatis, dengan konfirmasi |
+
+Untuk tool berbasis folder, setiap skill punya subfolder sendiri. Contohnya `.agents/skills/ringkas-catatan-rapat/SKILL.md`. Folder `.agents/skills/` dibaca oleh Codex, GitHub Copilot, dan Gemini CLI, jadi satu salinan di sana bisa dipakai ketiganya.
+
+### Claude (claude.ai dan API)
+
+- **Struktur `.zip`:** Claude meminta `.zip` berisi folder skill, misalnya `ringkas-catatan-rapat.zip` berisi folder `ringkas-catatan-rapat/` dengan `SKILL.md` di dalamnya. Untuk file `.zip` dari cupofcode, ekstrak dulu, masukkan `SKILL.md` ke folder bernama sama dengan skill, lalu kompres folder itu.
+- **Fitur yang dibutuhkan:** skill kustom di claude.ai membutuhkan fitur *code execution* yang aktif (di **Settings** → **Capabilities**).
+- **Aturan tambahan:** `name` dan `description` tidak boleh memuat tag XML, dan `name` tidak boleh memuat kata `anthropic` atau `claude`.
+- **Field frontmatter:** upload ke claude.ai dan Skills API hanya menerima enam field dari spesifikasi Agent Skills. Field lain membuat upload gagal.
+- **Tidak tersinkron otomatis:** skill yang di-upload ke claude.ai tidak otomatis tersedia di API, dan sebaliknya.
+
+### Claude Code
+
+- Simpan skill di `~/.claude/skills/<nama-skill>/SKILL.md` agar tersedia di semua proyek, atau di `.claude/skills/<nama-skill>/SKILL.md` untuk satu repository.
+- Di Claude Code, `name` boleh dikosongkan karena nama folder dipakai sebagai nama skill. Tetap isi `name` jika file yang sama akan dipakai di tool lain.
+- Claude Code punya field tambahan seperti `disable-model-invocation` dan `argument-hint`. Field ini hanya berlaku di Claude Code dan membuat upload ke claude.ai gagal, jadi jangan dipakai di skill yang ingin Anda bagikan lintas tool.
+
+### ChatGPT dan Codex (OpenAI)
+
+- Skill mandiri tersedia di aplikasi desktop ChatGPT, Codex CLI, dan ekstensi IDE Codex.
+- Codex mencari skill di `.agents/skills/` mulai dari folder kerja sampai root repository, serta di `~/.agents/skills/` untuk skill pribadi.
+- Sejak Codex CLI versi 0.176.0, daftar skill awal yang dikirim ke model hanya berisi nama dan lokasi, tanpa deskripsi. Karena itu, nama yang menjelaskan tugasnya (misalnya `ringkas-catatan-rapat`) makin penting agar skill terpilih otomatis.
+- File opsional `agents/openai.yaml` bisa dipakai untuk pengaturan khusus OpenAI, seperti nama tampilan dan ikon. File ini tidak dibutuhkan tool lain.
+
+### GitHub Copilot
+
+- Skill bisa dipakai di Copilot cloud agent, Copilot code review, Copilot CLI, aplikasi GitHub Copilot, dan agent mode di Visual Studio Code.
+- Nama file wajib `SKILL.md`, dan nama folder skill memakai huruf kecil dengan tanda hubung.
+- Copilot memilih skill berdasarkan *prompt* Anda dan deskripsi skill.
+
+### Gemini CLI
+
+- Gemini CLI membaca skill dari `~/.gemini/skills/` atau `~/.agents/skills/` untuk skill pengguna, dan dari `.gemini/skills/` atau `.agents/skills/` untuk skill workspace.
+- Saat skill cocok dengan tugas, Gemini CLI meminta konfirmasi Anda sebelum memuat instruksi dan memberi akses ke folder skill.
+- Perintah `/skills list` menampilkan skill yang terdeteksi.
+
+Skill dari orang lain bisa berisi instruksi atau script yang berbahaya. Baca isi semua file dalam skill sebelum memakainya, terutama script dan instruksi yang meminta akses ke situs luar.
+
+## Kesimpulan
+
+Satu file `SKILL.md` cukup untuk membuat skill: frontmatter berisi `name` dan `description`, lalu instruksi dalam Markdown. Tulis deskripsi yang spesifik tentang kapan skill dipakai, buat instruksi yang ringkas, dan pakai hanya field dari spesifikasi Agent Skills agar file yang sama bisa dipakai di Gemini, Claude, Codex, GitHub Copilot, dan Gemini CLI.
+
+Mulailah dari contoh `ringkas-catatan-rapat` di atas atau dari skill siap pakai di halaman [aset](/assets), lalu sesuaikan dengan pekerjaan Anda.
+
+## Referensi
+
+- [Agent Skills: Specification](https://agentskills.io/specification)
+- [Google Gemini Apps Help: Create & manage skills for Gemini Apps](https://support.google.com/gemini/answer/17094296)
+- [Google Gemini Apps Help: Write effective skills for Gemini Apps](https://support.google.com/gemini/answer/17102773)
+- [Claude Docs: Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+- [Claude Help Center: How to create custom skills](https://support.claude.com/en/articles/12512198-creating-custom-skills)
+- [Claude Help Center: Use skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude)
+- [Claude Code Docs: Extend Claude with skills](https://code.claude.com/docs/en/skills)
+- [OpenAI ChatGPT Learn: Build skills](https://learn.chatgpt.com/docs/build-skills)
+- [GitHub Docs: Agent skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills)
+- [GitHub Docs: Adding agent skills for GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills)
+- [Gemini CLI Docs: Agent Skills](https://geminicli.com/docs/cli/skills/)
