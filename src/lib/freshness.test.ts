@@ -45,4 +45,19 @@ describe("findStaleContent", () => {
       { file: "asset", reason: "belum pernah direview" },
     ]);
   });
+
+  test("snippet tanpa publishDate: hanya reviewDate yang dihitung", () => {
+    const unreviewed = entry("snippet-baru", { language: "typescript" });
+    const reviewed = entry("snippet-lama", { language: "typescript", reviewDate: "2026-12-01" });
+    const old = entry("snippet-basi", { language: "css", reviewDate: "2026-06-01" });
+    expect(findStaleContent([unreviewed, reviewed, old], { now })).toEqual([
+      { file: "snippet-baru", reason: "belum pernah direview" },
+      {
+        file: "snippet-basi",
+        lastChecked: "2026-06-01",
+        daysSince: 200,
+        reason: "reviewDate 200 hari lalu, batas 180 hari",
+      },
+    ]);
+  });
 });

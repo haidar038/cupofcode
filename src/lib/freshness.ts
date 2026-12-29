@@ -39,7 +39,7 @@ export function findStaleContent(
 ): StaleContent[] {
   return entries.flatMap((entry): StaleContent[] => {
     const checked = lastChecked(entry.data);
-    // Aset digital tidak punya publishDate: tanpa reviewDate berarti belum pernah dicek.
+    // Aset digital dan snippet tidak punya publishDate: tanpa reviewDate berarti belum pernah dicek.
     if (!checked) return [{ file: entry.file, reason: "belum pernah direview" }];
     const daysSince = Math.floor((now.getTime() - checked.date.getTime()) / DAY_MS);
     if (daysSince <= staleAfterDays) return [];

@@ -114,6 +114,11 @@ export default config({
         content: fields.markdoc({
           label: "Isi Kode & Dokumentasi",
         }),
+        reviewDate: fields.date({
+          label: "Terakhir Direview (Opsional)",
+          description:
+            "Isi saat kode sudah dijalankan ulang dengan versi terbaru dan dicek ke dokumentasi resmi, walau tidak ada yang berubah. Tidak mengubah tanggal di sitemap. Snippet tanpa tanggal ini atau yang lebih dari 180 hari muncul di bun run check:freshness.",
+        }),
         featured_image: fields.text({
           label: "Featured Image URL (Opsional)",
         }),

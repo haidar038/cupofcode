@@ -9,7 +9,7 @@
 import { readContentEntries } from "../src/lib/content-dates";
 import { STALE_AFTER_DAYS, findStaleContent } from "../src/lib/freshness";
 
-const CONTENT_DIRS = ["src/content/posts", "src/content/digital-assets"];
+const CONTENT_DIRS = ["src/content/posts", "src/content/digital-assets", "src/content/snippets"];
 
 const strict = process.argv.includes("--strict");
 const stale = findStaleContent(CONTENT_DIRS.flatMap((dir) => readContentEntries(dir)));

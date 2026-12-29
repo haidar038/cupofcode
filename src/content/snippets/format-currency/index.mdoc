@@ -3,14 +3,12 @@ title: format-currency
 description: Utility function to format numbers as currency strings with proper localization
 language: typescript
 # featured_image: https://placehold.net/600x400.png
+reviewDate: 2026-12-30
 ---
 
 ## Instalasi
 
-```typescript
-npm install @cupofcode/utils
-// atau copy fungsi langsung ke project kamu
-```
+Belum tersedia sebagai paket npm. Copy fungsi di bagian Kode ke project kamu, misalnya ke `utils/currency.ts`.
 
 ## Kode
 
@@ -46,6 +44,7 @@ export function formatRupiah(amount: number): string {
 ## Penggunaan
 
 ```typescript
+// Spasi setelah "Rp" adalah non-breaking space (U+00A0), bukan spasi biasa
 formatRupiah(250000); // "Rp 250.000"
 formatRupiah(1500000); // "Rp 1.500.000"
 formatCurrency(50000, 'en-US', 'USD'); // "$50,000"

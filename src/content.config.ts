@@ -36,6 +36,8 @@ const snippets = defineCollection({
 		language: z.enum(["typescript", "javascript", "css", "html"]).default("typescript"),
 		featured_image: z.string().optional(),
 		og_image: z.string().optional(),
+		// Terakhir dicek ulang (lihat bun run check:freshness)
+		reviewDate: z.coerce.date().optional(),
 	}),
 });
 
