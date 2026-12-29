@@ -64,7 +64,10 @@ export default defineConfig({
                 !page.startsWith('/keystatic') &&
                 !page.startsWith('/api/') &&
                 !page.startsWith('/_astro/') &&
-                page !== '/404',
+                page !== '/404' &&
+                // Halaman 2+ listing aset/snippet bertag noindex (lihat [page].astro).
+                // `page` di sini URL lengkap, jadi cek pathname-nya.
+                !/^\/(assets|snippets)\/\d+\/?$/.test(new URL(page).pathname),
             // Serialize callback: tambahkan lastmod, priority, changefreq
             serialize(item) {
                 const url = item.url;

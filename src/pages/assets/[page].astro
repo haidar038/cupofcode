@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import { extraPages } from "../../lib/pagination";
+import AssetsIndex from "./index.astro";
+
+export const prerender = true;
+
+// /assets/2, /assets/3, … (halaman 1 = /assets). Satu segmen angka, jadi tidak
+// bentrok dengan detail aset `/assets/<tipe>/<slug>` di [...slug].astro.
+export const getStaticPaths = (async () => {
+  const assets = await getCollection("digitalAssets");
+  return extraPages(assets.length).map((page) => ({ params: { page: String(page) }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<AssetsIndex page={page} />

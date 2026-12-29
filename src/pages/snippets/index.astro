@@ -11,15 +11,18 @@ import ScrollAnimations from "../../components/ScrollAnimations.astro";
 import Pagination from "../../components/Pagination.astro";
 import SkeletonCard from "../../components/ui/SkeletonCard.astro";
 import { gridFillers } from "../../lib/grid";
+import { LISTING_PAGE_SIZE as SNIPPETS_PER_PAGE, listingHref, totalPages as countPages } from "../../lib/pagination";
 
-const SNIPPETS_PER_PAGE = 6;
+interface Props {
+    /** Diisi oleh ./[page].astro untuk /snippets/2, /snippets/3, … */
+    page?: number;
+}
 
 const snippets = await getCollection("snippets");
 const sortedSnippets = [...snippets].sort((a, b) => a.data.title.localeCompare(b.data.title));
 
-const totalPages = Math.max(1, Math.ceil(sortedSnippets.length / SNIPPETS_PER_PAGE));
-const rawPage = Number.parseInt(Astro.url.searchParams.get("page") ?? "1", 10);
-const page = Number.isNaN(rawPage) ? 1 : Math.min(Math.max(rawPage, 1), totalPages);
+const totalPages = countPages(sortedSnippets.length, SNIPPETS_PER_PAGE);
+const page = Math.min(Math.max(Astro.props.page ?? 1, 1), totalPages);
 const pageSnippets = sortedSnippets.slice((page - 1) * SNIPPETS_PER_PAGE, page * SNIPPETS_PER_PAGE);
 
 const langColors: Record<string, string> = {
@@ -105,7 +108,7 @@ const searchItems = sortedSnippets.map((s) => ({
                     ))}
                 </div>
 
-                <Pagination page={page} totalPages={totalPages} basePath="/snippets" />
+                <Pagination page={page} totalPages={totalPages} basePath="/snippets" hrefFor={(p) => listingHref("/snippets", p)} />
             </div>
         ) : (
             <div class="flex flex-col items-center justify-center py-20 text-center">

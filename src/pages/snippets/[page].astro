@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import { extraPages } from "../../lib/pagination";
+import SnippetsIndex from "./index.astro";
+
+export const prerender = true;
+
+// /snippets/2, /snippets/3, … (halaman 1 = /snippets). Detail snippet juga
+// satu segmen (/snippets/<slug>), jadi slug yang berupa angka akan bentrok.
+export const getStaticPaths = (async () => {
+  const snippets = await getCollection("snippets");
+  const pages = extraPages(snippets.length);
+  const clash = snippets.find((s) => pages.includes(Number(s.id)));
+  if (clash) {
+    throw new Error(`[snippets] slug "${clash.id}" bentrok dengan halaman pagination /snippets/${clash.id}.`);
+  }
+  return pages.map((page) => ({ params: { page: String(page) }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<SnippetsIndex page={page} />
