@@ -139,7 +139,15 @@ export default defineConfig({
             },
         })
     ],
-    adapter: vercel(),
+    adapter: vercel({
+        // Hanya berdampak di Windows (FS case-insensitive): @vercel/nft ikut
+        // menelusuri probe `existsSync(".../cLiEnT.mjs")` milik Vite, lalu adapter
+        // menyalinnya sebagai symlink ke client.mjs di folder yang sama. Bila
+        // urutan trace menaruh cLiEnT.mjs lebih dulu, symlink itu menunjuk dirinya
+        // sendiri dan copy client.mjs gagal ELOOP (build lokal kadang gagal).
+        // Di Linux (CI/Vercel) file ini tidak ada di trace, jadi tanpa efek.
+        excludeFiles: ['./node_modules/vite/dist/client/cLiEnT.mjs'],
+    }),
     vite: {
         // Dev-only: allow HMR WebSocket reconnection after a dev-server restart.
         // Vite rotates `webSocketToken` on every server start, so a page that stays
