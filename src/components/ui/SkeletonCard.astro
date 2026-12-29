@@ -1,0 +1,43 @@
+---
+/**
+ * Kartu placeholder dekoratif untuk mengisi baris terakhir grid yang belum
+ * penuh (lihat gridFillers di src/lib/grid.ts). Statis, tanpa link, dan
+ * disembunyikan dari pembaca layar. Tidak pernah tampil di mobile (1 kolom).
+ */
+interface Props {
+    /** Tampil di breakpoint `sm` (2 kolom). */
+    sm?: boolean;
+    /** Tampil di breakpoint `lg` (3 kolom). */
+    lg?: boolean;
+    /** Samakan radius dengan kartu asli di grid yang sama. */
+    rounded?: "2xl" | "3xl";
+    /** Delay animasi masuk (ms), lanjutan dari urutan kartu asli. */
+    delay?: number;
+}
+const { sm = false, lg = false, rounded = "3xl", delay = 0 } = Astro.props;
+const visibility = sm && lg ? "sm:flex" : lg ? "lg:flex" : sm ? "sm:flex lg:hidden" : "";
+const radius = rounded === "2xl" ? "rounded-2xl" : "rounded-3xl";
+---
+
+{
+    (sm || lg) && (
+        <div
+            data-animate
+            aria-hidden="true"
+            class:list={["pointer-events-none hidden select-none flex-col overflow-hidden border border-dashed border-coc-line bg-coc-surface/60", radius, visibility]}
+            style={`--d:${delay}ms`}
+        >
+            <div class="aspect-391/249 w-full bg-coc-line/40" />
+            <div class="flex grow flex-col p-6">
+                <div class="mb-4 h-6 w-24 rounded-full bg-coc-line/60" />
+                <div class="mb-3 h-6 w-3/4 rounded-md bg-coc-line/60" />
+                <div class="mb-2 h-3 w-full rounded bg-coc-line/40" />
+                <div class="mb-6 h-3 w-2/3 rounded bg-coc-line/40" />
+                <div class="mt-auto flex items-center justify-between border-t border-dashed border-coc-line pt-4">
+                    <div class="h-4 w-16 rounded bg-coc-line/40" />
+                    <div class="size-8 rounded-full bg-coc-line/40" />
+                </div>
+            </div>
+        </div>
+    )
+}

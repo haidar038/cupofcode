@@ -9,6 +9,8 @@ import SearchBar from "../../components/ui/SearchBar.tsx";
 import BackToTop from "../../components/ui/BackToTop.tsx";
 import ScrollAnimations from "../../components/ScrollAnimations.astro";
 import Pagination from "../../components/Pagination.astro";
+import SkeletonCard from "../../components/ui/SkeletonCard.astro";
+import { gridFillers } from "../../lib/grid";
 
 const SNIPPETS_PER_PAGE = 6;
 
@@ -97,6 +99,9 @@ const searchItems = sortedSnippets.map((s) => ({
                                 </div>
                             </div>
                         </a>
+                    ))}
+                    {gridFillers(pageSnippets.length).map((filler, i) => (
+                        <SkeletonCard {...filler} delay={((pageSnippets.length + i) % 6) * 60} />
                     ))}
                 </div>
 
