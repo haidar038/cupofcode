@@ -3,24 +3,25 @@
  * Kartu placeholder dekoratif untuk mengisi baris terakhir grid yang belum
  * penuh (lihat gridFillers di src/lib/grid.ts). Statis, tanpa link, dan
  * disembunyikan dari pembaca layar. Tidak pernah tampil di mobile (1 kolom).
+ * Versi DOM untuk grid yang dirender ulang di klien: skeletonFiller() di
+ * src/components/home-filter.ts (samakan markup bila salah satu diubah).
  */
-interface Props {
-    /** Tampil di breakpoint `sm` (2 kolom). */
-    sm?: boolean;
-    /** Tampil di breakpoint `lg` (3 kolom). */
-    lg?: boolean;
+import { fillerVisibility, type GridFiller } from "../../lib/grid";
+
+interface Props extends GridFiller {
+    /** "card" = kartu berbingkai (aset, snippet); "article" = kartu artikel tanpa bingkai. */
+    variant?: "card" | "article";
     /** Samakan radius dengan kartu asli di grid yang sama. */
-    rounded?: "2xl" | "3xl";
+    rounded?: "xl" | "2xl" | "3xl";
     /** Delay animasi masuk (ms), lanjutan dari urutan kartu asli. */
     delay?: number;
 }
-const { sm = false, lg = false, rounded = "3xl", delay = 0 } = Astro.props;
-const visibility = sm && lg ? "sm:flex" : lg ? "lg:flex" : sm ? "sm:flex lg:hidden" : "";
-const radius = rounded === "2xl" ? "rounded-2xl" : "rounded-3xl";
+const { sm, md, lg, variant = "card", rounded = "3xl", delay = 0 } = Astro.props;
+const visibility = fillerVisibility({ sm, md, lg });
+const radius = { xl: "rounded-xl", "2xl": "rounded-2xl", "3xl": "rounded-3xl" }[rounded];
 ---
-
 {
-    (sm || lg) && (
+    visibility && variant === "card" && (
         <div
             data-animate
             aria-hidden="true"
@@ -37,6 +38,19 @@ const radius = rounded === "2xl" ? "rounded-2xl" : "rounded-3xl";
                     <div class="h-4 w-16 rounded bg-coc-line/40" />
                     <div class="size-8 rounded-full bg-coc-line/40" />
                 </div>
+            </div>
+        </div>
+    )
+}
+{
+    visibility && variant === "article" && (
+        <div data-animate aria-hidden="true" class:list={["pointer-events-none hidden select-none flex-col gap-5", visibility]} style={`--d:${delay}ms`}>
+            <div class:list={["aspect-391/249 w-full border border-dashed border-coc-line bg-coc-line/30", radius]} />
+            <div class="flex flex-col gap-3">
+                <div class="h-6 w-3/4 rounded-md bg-coc-line/60" />
+                <div class="h-3 w-full rounded bg-coc-line/40" />
+                <div class="h-3 w-2/3 rounded bg-coc-line/40" />
+                <div class="h-3 w-24 rounded bg-coc-line/40" />
             </div>
         </div>
     )

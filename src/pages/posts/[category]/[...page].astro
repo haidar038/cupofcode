@@ -12,6 +12,8 @@ import CategoryFilter from "../../../components/CategoryFilter.astro";
 import SearchBar from "../../../components/ui/SearchBar.tsx";
 import BackToTop from "../../../components/ui/BackToTop.tsx";
 import ScrollAnimations from "../../../components/ScrollAnimations.astro";
+import SkeletonCard from "../../../components/ui/SkeletonCard.astro";
+import { gridFillers } from "../../../lib/grid";
 import { SITE_TITLE, SITE_URL } from "../../../consts";
 
 type Props = {
@@ -155,6 +157,9 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
                                 </div>
                             </div>
                         </a>
+                    ))}
+                    {gridFillers(page.data.length, { md: 2, lg: 3 }).map((filler, i) => (
+                        <SkeletonCard {...filler} variant="article" rounded="xl" delay={((page.data.length + i) % 6) * 60} />
                     ))}
                 </div>
 

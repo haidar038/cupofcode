@@ -6,6 +6,8 @@
  * thumbnails.
  */
 
+import { fillerVisibility, gridFillers, type GridFiller } from "../lib/grid";
+
 interface CatalogItem {
   title: string;
   description: string;
@@ -116,6 +118,41 @@ function skeletonGrid(count = 6): HTMLElement {
   return grid;
 }
 
+/**
+ * Placeholder statis pengisi baris terakhir grid hasil filter. Markup sama
+ * dengan SkeletonCard.astro (variant "article" / "card"); samakan bila diubah.
+ */
+function skeletonFiller(filler: GridFiller, variant: "article" | "card"): HTMLElement | null {
+  const visibility = fillerVisibility(filler);
+  if (!visibility) return null;
+  if (variant === "card") {
+    const card = el<HTMLElement>(
+      "div",
+      `pointer-events-none hidden select-none flex-col overflow-hidden rounded-2xl border border-dashed border-coc-line bg-coc-surface/60 ${visibility}`,
+    );
+    card.setAttribute("aria-hidden", "true");
+    const body = el<HTMLElement>("div", "flex grow flex-col p-6");
+    ["mb-4 h-6 w-24 rounded-full bg-coc-line/60", "mb-3 h-6 w-3/4 rounded-md bg-coc-line/60", "mb-2 h-3 w-full rounded bg-coc-line/40", "mb-6 h-3 w-2/3 rounded bg-coc-line/40"].forEach((c) =>
+      body.appendChild(el<HTMLElement>("div", c)),
+    );
+    const footer = el<HTMLElement>("div", "mt-auto flex items-center justify-between border-t border-dashed border-coc-line pt-4");
+    footer.appendChild(el<HTMLElement>("div", "h-4 w-16 rounded bg-coc-line/40"));
+    footer.appendChild(el<HTMLElement>("div", "size-8 rounded-full bg-coc-line/40"));
+    body.appendChild(footer);
+    card.appendChild(body);
+    return card;
+  }
+  const card = el<HTMLElement>("div", `pointer-events-none hidden select-none flex-col gap-5 ${visibility}`);
+  card.setAttribute("aria-hidden", "true");
+  card.appendChild(el<HTMLElement>("div", "aspect-391/249 w-full rounded-3xl border border-dashed border-coc-line bg-coc-line/30"));
+  const text = el<HTMLElement>("div", "flex flex-col gap-3");
+  ["h-6 w-3/4 rounded-md bg-coc-line/60", "h-3 w-full rounded bg-coc-line/40", "h-3 w-2/3 rounded bg-coc-line/40", "h-3 w-24 rounded bg-coc-line/40"].forEach((c) =>
+    text.appendChild(el<HTMLElement>("div", c)),
+  );
+  card.appendChild(text);
+  return card;
+}
+
 function errorState(): HTMLElement {
   const wrap = el<HTMLElement>("div", "flex flex-col items-center justify-center rounded-3xl border border-coc-line bg-coc-surface px-6 py-14 text-center");
   wrap.appendChild(el<HTMLElement>("p", "mb-3 text-lg font-bold text-coc-text", "Terjadi kesalahan"));
@@ -158,6 +195,12 @@ export function initHomeFilter() {
       const list = el<HTMLElement>("div", "grid gap-10 sm:grid-cols-2 lg:gap-x-14 lg:gap-y-12");
       data.items.forEach((item) => {
         list.appendChild(data.contentType === "assets" ? assetCard(item) : postCard(item));
+      });
+      // Grid hasil filter `sm:grid-cols-2`: isi slot kosong di baris terakhir.
+      const variant = data.contentType === "assets" ? "card" : "article";
+      gridFillers(data.items.length, { sm: 2 }).forEach((filler) => {
+        const node = skeletonFiller(filler, variant);
+        if (node) list.appendChild(node);
       });
       grid.appendChild(list);
     }
