@@ -15,6 +15,12 @@ import { createHighlighter } from "shiki";
 
 export const CODE_THEME = "one-dark-pro";
 export const CODE_BG = "#282c34";
+/**
+ * Only the comment grey of one-dark-pro (#7f848e, 3.73:1 on CODE_BG) is
+ * lightened so comments pass WCAG AA: #9ba0aa is 5.33:1 on CODE_BG and 4.56:1
+ * on a hovered line. Shiki matches keys lowercased. Other token colors unchanged.
+ */
+export const CODE_COLOR_REPLACEMENTS = { "#7f848e": "#9ba0aa" };
 
 /** Languages used by the content plus a useful default spread. */
 const LANGS = [
@@ -61,7 +67,11 @@ export async function highlightCodeLines(
 
   let html: string;
   try {
-    html = hi.codeToHtml(trimmed, { lang: language, theme: CODE_THEME });
+    html = hi.codeToHtml(trimmed, {
+      lang: language,
+      theme: CODE_THEME,
+      colorReplacements: CODE_COLOR_REPLACEMENTS,
+    });
   } catch {
     return null;
   }
