@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { getPublishedPosts } from "../../lib/content";
+import { ASSET_TYPE_TONES } from "../../lib/badges";
 
 const typeLabels: Record<string, string> = {
   component: "UI Component",
@@ -25,6 +26,7 @@ export const GET: APIRoute = async ({ url }) => {
       description: a.data.description,
       url: `/assets/${a.id}`,
       badge: typeLabels[a.data.type] ?? a.data.type,
+      tone: ASSET_TYPE_TONES[a.data.type] ?? "yellow",
       meta: a.data.isFree ? "Gratis" : "Premium",
     }));
     return new Response(

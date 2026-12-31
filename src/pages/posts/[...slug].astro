@@ -13,6 +13,7 @@ import Breadcrumb from "../../components/Breadcrumb.astro";
 import FloatingDock from "../../components/ui/FloatingDock.tsx";
 import ScrollAnimations from "../../components/ScrollAnimations.astro";
 import CodeBlock from "../../components/ui/CodeBlock.astro";
+import Badge from "../../components/ui/Badge.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, linkCitations, createSlugger, type CodeSegment } from "../../lib/markdown";
 
@@ -47,10 +48,6 @@ const articleParts = articleHtml
     .split(/\u0000CODE(\d+)\u0000/)
     .map((part, pi) => (pi % 2 === 0 ? { kind: "prose" as const, html: part } : { kind: "code" as const, seg: bodySegments[Number(part)] as CodeSegment }));
 const toc = extractHeadings(body).filter((h) => h.depth === 2 || h.depth === 3);
-const toneClass: Record<string, string> = {
-    green: "bg-coc-tag-green",
-    pink: "bg-coc-tag-pink",
-};
 
 const allPosts = await getPublishedPosts();
 const sameCategory = allPosts.filter((p) => p.id !== post.id && p.data.category === post.data.category);
@@ -133,9 +130,9 @@ const jsonLd = {
     <header class="mx-auto max-w-3xl justify-start items-center flex flex-col" data-animate="fade-up">
         {
             category && (
-                <p class:list={["mb-5 inline-block rounded-full px-3 py-1 text-xs font-semibold leading-4 text-[#212121]", toneClass[category.data.tone] ?? "bg-coc-tag-yellow"]}>
+                <Badge tone={category.data.tone} class="mb-5 font-semibold">
                     {category.data.label}
-                </p>
+                </Badge>
             )
         }
 
@@ -151,7 +148,7 @@ const jsonLd = {
             {
                 formattedDate && (
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="h-1 w-1 rounded-full bg-coc-muted-soft" />
+                        <span class="hidden h-1 w-1 rounded-full bg-coc-muted-soft sm:block" />
                         <Clock width="15" height="15" />
                         {formattedDate}
                     </span>
@@ -160,13 +157,13 @@ const jsonLd = {
             {
                 formattedUpdateDate && (
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="h-1 w-1 rounded-full bg-coc-muted-soft" />
+                        <span class="hidden h-1 w-1 rounded-full bg-coc-muted-soft sm:block" />
                         Diperbarui {formattedUpdateDate}
                     </span>
                 )
             }
             <span class="inline-flex items-center gap-1.5">
-                <span class="h-1 w-1 rounded-full bg-coc-muted-soft"></span>
+                <span class="hidden h-1 w-1 rounded-full bg-coc-muted-soft sm:block"></span>
                 <Clock width="15" height="15" />
                 {readingTimeMinutes} menit baca
             </span>
@@ -252,7 +249,7 @@ const jsonLd = {
                     {relatedWithCategories.map(({ item, category: cat }) => (
                         <article class="flex flex-col items-start gap-5 transition hover:-translate-y-0.5">
                             <a
-                                class="flex aspect-391/249 w-full items-center justify-center overflow-hidden rounded-3xl bg-[#d9d9d9] text-[#aaa]"
+                                class="flex aspect-391/249 w-full items-center justify-center overflow-hidden rounded-3xl border border-coc-line bg-coc-line text-coc-muted-soft"
                                 href={`/posts/${item.id}`}
                                 aria-label={`Baca artikel ${item.data.title}`}
                                 title={item.data.title}
@@ -269,13 +266,11 @@ const jsonLd = {
                                         loading="lazy"
                                     />
                                 ) : (
-                                    <div class="flex h-full w-full items-center justify-center rounded-3xl bg-linear-to-br from-coc-line-light to-coc-line text-coc-muted-soft">
-                                        <ImageIcon width="96" height="96" stroke-width="1.8" />
-                                    </div>
+                                    <ImageIcon width="96" height="96" stroke-width="1.8" />
                                 )}
                             </a>
                             <div class="flex flex-col items-start gap-3">
-                                {cat && <span class:list={["rounded-full px-3 py-1 text-xs leading-4 text-[#212121]", toneClass[cat.data.tone] ?? "bg-coc-tag-yellow"]}>{cat.data.label}</span>}
+                                {cat && <Badge tone={cat.data.tone}>{cat.data.label}</Badge>}
                                 <h3 class="text-xl font-bold leading-7 text-coc-text">
                                     <a href={`/posts/${item.id}`} class="hover:text-coc-accent">
                                         {item.data.title}

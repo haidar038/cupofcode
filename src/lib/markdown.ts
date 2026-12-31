@@ -418,7 +418,8 @@ function renderTable(lines: string[]): string {
           .join("")}</tbody>`
       : "";
 
-  return `<div class="prose-table-wrap"><table>${head}${body}</table></div>`;
+  // tabindex: wrapper bisa digulir horizontal, jadi harus bisa difokus keyboard.
+  return `<div class="prose-table-wrap" tabindex="0"><table>${head}${body}</table></div>`;
 }
 
 /* ------------------------------------------------------------------ */

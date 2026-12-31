@@ -11,6 +11,8 @@ import CodeBlock from "../../components/ui/CodeBlock.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import PromptFiller from "../../components/digital-assets/PromptFiller.tsx";
 import SkillViewer from "../../components/digital-assets/SkillViewer.astro";
+import Badge from "../../components/ui/Badge.astro";
+import { ASSET_TYPE_TONES } from "../../lib/badges";
 import { splitBody, renderProse, extractHeadings, normalizeBodyHeadings, createSlugger, type CodeSegment } from "../../lib/markdown";
 import { buildAssetDownload, formatBytes, isLocalDownload, SKILL_INSTRUCTIONS_LABEL } from "../../lib/downloads";
 import { AUTHOR_ID, AUTHOR_NAME, ORGANIZATION_ID, resolveOgImage } from "../../lib/seo";
@@ -93,12 +95,6 @@ const typeLabels: Record<string, string> = {
   skill: "AI Skills",
 };
 
-const typeBadgeColors: Record<string, string> = {
-  component: "bg-blue-50 text-blue-700 border-blue-200",
-  prompt: "bg-purple-50 text-purple-700 border-purple-200",
-  skill: "bg-green-50 text-green-700 border-green-200",
-};
-
 const downloadLabels: Record<string, string> = {
   component: "Download Source Code",
   prompt: "Download Prompt",
@@ -162,14 +158,9 @@ const assetLd = {
 
       <div class="space-y-8">
         <div>
-          <span
-            class:list={[
-              "mb-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-bold",
-              typeBadgeColors[asset.data.type] || "",
-            ]}
-          >
+          <Badge tone={ASSET_TYPE_TONES[asset.data.type]} class="mb-4">
             {typeLabels[asset.data.type] || asset.data.type}
-          </span>
+          </Badge>
           <h1 class="mb-4 font-coc-body font-bold text-3xl text-coc-text md:text-4xl">
             {asset.data.title}
           </h1>
@@ -233,7 +224,7 @@ const assetLd = {
 
       <div class="rounded-3xl border border-coc-line bg-coc-surface p-6 md:p-8">
         <div class="mb-6">
-          <span class="mb-1 block text-3xl font-extrabold text-green-600">
+          <span class="mb-1 block text-3xl font-extrabold text-coc-success">
             {asset.data.isFree ? "Gratis" : "Premium"}
           </span>
           {asset.data.type === "component" && asset.data.format && (

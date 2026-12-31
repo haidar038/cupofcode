@@ -11,21 +11,18 @@ import { fillerVisibility, type GridFiller } from "../../lib/grid";
 interface Props extends GridFiller {
     /** "card" = kartu berbingkai (aset, snippet); "article" = kartu artikel tanpa bingkai. */
     variant?: "card" | "article";
-    /** Samakan radius dengan kartu asli di grid yang sama. */
-    rounded?: "xl" | "2xl" | "3xl";
     /** Delay animasi masuk (ms), lanjutan dari urutan kartu asli. */
     delay?: number;
 }
-const { sm, md, lg, variant = "card", rounded = "3xl", delay = 0 } = Astro.props;
+const { sm, md, lg, variant = "card", delay = 0 } = Astro.props;
 const visibility = fillerVisibility({ sm, md, lg });
-const radius = { xl: "rounded-xl", "2xl": "rounded-2xl", "3xl": "rounded-3xl" }[rounded];
 ---
 {
     visibility && variant === "card" && (
         <div
             data-animate
             aria-hidden="true"
-            class:list={["pointer-events-none hidden select-none flex-col overflow-hidden border border-dashed border-coc-line bg-coc-surface/60", radius, visibility]}
+            class:list={["pointer-events-none hidden select-none flex-col overflow-hidden rounded-3xl border border-dashed border-coc-line bg-coc-surface/60", visibility]}
             style={`--d:${delay}ms`}
         >
             <div class="aspect-391/249 w-full bg-coc-line/40" />
@@ -45,7 +42,7 @@ const radius = { xl: "rounded-xl", "2xl": "rounded-2xl", "3xl": "rounded-3xl" }[
 {
     visibility && variant === "article" && (
         <div data-animate aria-hidden="true" class:list={["pointer-events-none hidden select-none flex-col gap-5", visibility]} style={`--d:${delay}ms`}>
-            <div class:list={["aspect-391/249 w-full border border-dashed border-coc-line bg-coc-line/30", radius]} />
+            <div class="aspect-391/249 w-full rounded-3xl border border-dashed border-coc-line bg-coc-line/30" />
             <div class="flex flex-col gap-3">
                 <div class="h-6 w-3/4 rounded-md bg-coc-line/60" />
                 <div class="h-3 w-full rounded bg-coc-line/40" />

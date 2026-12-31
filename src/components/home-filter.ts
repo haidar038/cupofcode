@@ -6,6 +6,7 @@
  * thumbnails.
  */
 
+import { BADGE_CLASS, BADGE_TONE_CLASS, badgeTone } from "../lib/badges";
 import { fillerVisibility, gridFillers, type GridFiller } from "../lib/grid";
 
 interface CatalogItem {
@@ -28,8 +29,9 @@ interface CatalogResponse {
 const COPY_ICON =
   '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
 
-const DOWNLOAD_ICON =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>';
+// Lucide ArrowRight, sama dengan ikon footer kartu di /assets.
+const ARROW_ICON =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
 const el = <T extends HTMLElement>(tag: string, className: string, text?: string): T => {
   const node = document.createElement(tag) as T;
@@ -45,11 +47,15 @@ const link = (href: string, className: string, children: Node[]): HTMLAnchorElem
   return a;
 };
 
+const badge = (text: string, tone?: string): HTMLElement => el<HTMLElement>("span", `${BADGE_CLASS} ${BADGE_TONE_CLASS[badgeTone(tone)]}`, text);
+
 function postCard(item: CatalogItem): HTMLElement {
-  const tone = item.tone && ["yellow", "green", "pink"].includes(item.tone) ? item.tone : "yellow";
   const article = el<HTMLElement>("article", "flex flex-col items-start gap-5 transition hover:-translate-y-0.5");
 
-  const media = el<HTMLElement>("a", "flex aspect-391/249 w-full items-center justify-center overflow-hidden rounded-3xl bg-[#d9d9d9] text-[#aaa] transition duration-200 hover:scale-[1.02]");
+  const media = el<HTMLElement>(
+    "a",
+    "flex aspect-391/249 w-full items-center justify-center overflow-hidden rounded-3xl border border-coc-line bg-coc-line text-coc-muted-soft transition duration-200 hover:scale-[1.02]",
+  );
   media.setAttribute("aria-label", `Baca artikel ${item.title}`);
   media.setAttribute("title", item.title);
   media.setAttribute("href", item.url);
@@ -65,12 +71,15 @@ function postCard(item: CatalogItem): HTMLElement {
   article.appendChild(media);
 
   const body = el<HTMLElement>("div", "flex flex-col items-start gap-3");
-  body.appendChild(el<HTMLElement>("span", `rounded-full px-3 py-1 text-xs leading-4 text-[#212121] bg-coc-tag-${tone}`, item.badge ?? "Artikel"));
-  const h3 = el<HTMLElement>("h3", "text-xl font-bold leading-7 text-coc-text sm:text-2xl sm:leading-8");
+  body.appendChild(badge(item.badge ?? "Artikel", item.tone));
+  const h3 = el<HTMLElement>("h3", "text-xl font-bold leading-7 text-coc-text");
   h3.appendChild(link(item.url, "hover:text-coc-accent", [document.createTextNode(item.title)]));
   body.appendChild(h3);
   if (item.description) {
     body.appendChild(el<HTMLElement>("p", "line-clamp-2 text-base leading-6 text-coc-muted", item.description));
+  }
+  if (item.date) {
+    body.appendChild(el<HTMLElement>("span", "text-xs text-coc-text-tertiary", item.date));
   }
   article.appendChild(body);
   return article;
@@ -79,24 +88,27 @@ function postCard(item: CatalogItem): HTMLElement {
 function assetCard(item: CatalogItem): HTMLElement {
   const card = el<HTMLElement>(
     "article",
-    "group flex h-full flex-col overflow-hidden rounded-2xl border border-coc-line bg-coc-surface transition-all duration-300",
+    "group flex h-full flex-col overflow-hidden rounded-3xl border border-coc-line bg-coc-surface transition-all duration-300",
   );
   const body = el<HTMLElement>("div", "flex grow flex-col p-6");
-  body.appendChild(
-    el<HTMLElement>("span", "mb-4 inline-flex w-fit rounded-full border border-coc-line bg-coc-bg px-3 py-1 text-xs font-bold text-coc-text", item.badge ?? ""),
-  );
-  const h3 = el<HTMLElement>("h3", "mb-2 text-xl font-bold leading-snug text-coc-text transition-colors group-hover:text-coc-accent");
+  const tag = badge(item.badge ?? "", item.tone);
+  tag.classList.add("mb-4");
+  body.appendChild(tag);
+  const h3 = el<HTMLElement>("h3", "mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent");
   h3.appendChild(link(item.url, "", [document.createTextNode(item.title)]));
   body.appendChild(h3);
   if (item.description) {
     body.appendChild(el<HTMLElement>("p", "mb-6 line-clamp-2 grow text-sm text-coc-muted", item.description));
   }
   const footer = el<HTMLElement>("div", "mt-auto flex items-center justify-between border-t border-coc-line pt-4");
-  footer.appendChild(el<HTMLElement>("span", "text-sm font-bold text-green-600", item.meta ?? "Gratis"));
-  const go = el<HTMLElement>("a", "flex size-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 transition-colors group-hover:bg-coc-accent group-hover:text-white");
+  footer.appendChild(el<HTMLElement>("span", "text-sm font-bold text-coc-success", item.meta ?? "Gratis"));
+  const go = el<HTMLElement>(
+    "a",
+    "flex size-8 items-center justify-center rounded-full bg-coc-bg text-coc-text-tertiary transition-colors group-hover:bg-coc-accent group-hover:text-coc-text",
+  );
   go.setAttribute("href", item.url);
   go.setAttribute("aria-label", `Lihat ${item.title}`);
-  go.innerHTML = DOWNLOAD_ICON;
+  go.innerHTML = ARROW_ICON;
   footer.appendChild(go);
   body.appendChild(footer);
   card.appendChild(body);
@@ -128,7 +140,7 @@ function skeletonFiller(filler: GridFiller, variant: "article" | "card"): HTMLEl
   if (variant === "card") {
     const card = el<HTMLElement>(
       "div",
-      `pointer-events-none hidden select-none flex-col overflow-hidden rounded-2xl border border-dashed border-coc-line bg-coc-surface/60 ${visibility}`,
+      `pointer-events-none hidden select-none flex-col overflow-hidden rounded-3xl border border-dashed border-coc-line bg-coc-surface/60 ${visibility}`,
     );
     card.setAttribute("aria-hidden", "true");
     const body = el<HTMLElement>("div", "flex grow flex-col p-6");

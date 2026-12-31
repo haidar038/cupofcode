@@ -1,0 +1,16 @@
+---
+/**
+ * Badge pill kartu listing. Versi DOM: home-filter.ts memakai BADGE_CLASS +
+ * BADGE_TONE_CLASS yang sama dari src/lib/badges.ts.
+ */
+import { BADGE_CLASS, BADGE_TONE_CLASS, badgeTone } from "../../lib/badges";
+
+interface Props {
+    tone?: string;
+    class?: string;
+}
+
+const { tone, class: className } = Astro.props;
+---
+
+<span class:list={[BADGE_CLASS, BADGE_TONE_CLASS[badgeTone(tone)], className]}><slot /></span>

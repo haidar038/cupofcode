@@ -78,11 +78,14 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
     <CategoryFilter categories={filterCategories} active={cat ?? undefined} basePath="/posts" linkFor={(id) => `/posts/${id}`} />
     {
         sortedPosts.length > 0 ? (
-            <section class="mx-auto max-w-7xl pb-18">
+            <section class="mx-auto max-w-7xl pb-18" aria-labelledby="posts-list">
+                <h2 id="posts-list" class="sr-only">
+                    {selectedCategory ? `Artikel dalam kategori ${selectedCategory.data.label}` : "Daftar artikel"}
+                </h2>
                 <div class="grid grid-cols-1 gap-y-14 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
                     {pagePosts.map((post, i) => (
                         <a data-animate href={`/posts/${post.id}`} class="group block overflow-hidden transition-all duration-300" style={`--d:${(i % 6) * 60}ms`}>
-                            <div class="relative mb-6 aspect-391/249 w-full overflow-hidden rounded-xl bg-[#d9d9d9]">
+                            <div class="relative mb-6 aspect-391/249 w-full overflow-hidden rounded-3xl border border-coc-line bg-coc-line">
                                 {post.data.featured_image ? (
                                     <Image
                                         src={post.data.featured_image}
@@ -95,16 +98,16 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
                                         loading="lazy"
                                     />
                                 ) : (
-                                    <div class="flex h-full w-full items-center justify-center text-[#aaa]">
+                                    <div class="flex h-full w-full items-center justify-center text-coc-muted-soft">
                                         <ImageIcon width="64" height="64" stroke-width="1.8" />
                                     </div>
                                 )}
                             </div>
                             <div>
-                                <h3 class="mb-2 text-xl font-bold leading-snug text-coc-text transition-colors group-hover:text-coc-accent">{post.data.title}</h3>
+                                <h3 class="mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent">{post.data.title}</h3>
                                 {post.data.description && <p class="mb-6 line-clamp-2 text-sm text-coc-muted">{post.data.description}</p>}
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs text-coc-muted-soft">
+                                    <span class="text-xs text-coc-text-tertiary">
                                         {post.data.publishDate
                                             ? new Intl.DateTimeFormat("id-ID", {
                                                   day: "numeric",
@@ -118,7 +121,7 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
                         </a>
                     ))}
                     {gridFillers(pagePosts.length, { md: 2, lg: 3 }).map((filler, i) => (
-                        <SkeletonCard {...filler} variant="article" rounded="xl" delay={((pagePosts.length + i) % 6) * 60} />
+                        <SkeletonCard {...filler} variant="article" delay={((pagePosts.length + i) % 6) * 60} />
                     ))}
                 </div>
 

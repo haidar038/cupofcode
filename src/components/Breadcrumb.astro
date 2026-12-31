@@ -31,9 +31,12 @@ const breadcrumbLd = {
 };
 ---
 
-<nav class="mb-8 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-coc-muted" aria-label="Breadcrumb">
-    <ol class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <li class="shrink-0">
+<!-- ol selebar nav: item terakhir (flex-1 basis-32) baru turun baris bila
+     sisa ruang < 8rem, lalu terpotong dengan ellipsis. Semua li flex dengan
+     leading yang sama agar teksnya sejajar. -->
+<nav class="mb-8 min-w-0 text-sm font-medium leading-5 text-coc-muted" aria-label="Breadcrumb">
+    <ol class="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <li class="flex shrink-0 items-center">
             <a href="/" class="whitespace-nowrap transition-colors hover:text-coc-text">Beranda</a>
         </li>
         {
@@ -41,7 +44,7 @@ const breadcrumbLd = {
                 const isLast = i === items.length - 1;
                 return (
                     <li class:list={["flex min-w-0 items-center gap-2", isLast && "flex-1 basis-32"]}>
-                        <span class="shrink-0 text-xs text-coc-line" aria-hidden="true">
+                        <span class="shrink-0 text-coc-line" aria-hidden="true">
                             /
                         </span>
                         {item.href && !isLast ? (

@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, type KeyboardEvent } from "react";
+import { useState, useMemo, useRef, useEffect, useId, type KeyboardEvent } from "react";
 import { Search, X } from "lucide-react";
 
 export interface SearchItem {
@@ -19,6 +19,7 @@ export default function SearchBar({ items, placeholder = "Cari..." }: Props) {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -84,7 +85,9 @@ export default function SearchBar({ items, placeholder = "Cari..." }: Props) {
           onFocus={() => setFocused(true)}
           onKeyDown={onKeyDown}
           aria-label={placeholder}
+          role="combobox"
           aria-expanded={focused && results.length > 0}
+          aria-controls={focused && query.trim() ? listId : undefined}
           aria-autocomplete="list"
         />
         {query && (
@@ -101,6 +104,7 @@ export default function SearchBar({ items, placeholder = "Cari..." }: Props) {
       {focused && query.trim() && (
         <div
           ref={listRef}
+          id={listId}
           className="absolute left-0 right-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-coc-line bg-coc-surface shadow-lg"
           role="listbox"
         >

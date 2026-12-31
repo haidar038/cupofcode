@@ -13,6 +13,7 @@ import SearchBar from "../components/ui/SearchBar.tsx";
 import BackToTop from "../components/ui/BackToTop.tsx";
 import ScrollAnimations from "../components/ScrollAnimations.astro";
 import SkeletonCard from "../components/ui/SkeletonCard.astro";
+import Badge from "../components/ui/Badge.astro";
 import { gridFillers } from "../lib/grid";
 
 type Tone = "yellow" | "green" | "pink";
@@ -31,12 +32,6 @@ const countByCategory = new Map<string, number>();
 for (const cat of articleCategories) {
     countByCategory.set(cat.id, allPosts.filter((p) => p.data.category === cat.id).length);
 }
-
-const toneClass: Record<Tone, string> = {
-    yellow: "bg-coc-tag-yellow",
-    green: "bg-coc-tag-green",
-    pink: "bg-coc-tag-pink",
-};
 
 const toneByCategory = new Map<string, Tone>();
 for (const cat of categories) {
@@ -166,7 +161,7 @@ const faqLd = {
                         </button>
                     </li> -->
                 </ul>
-                <p class="pt-2 text-xs leading-5 text-coc-muted-soft">Klik kategori untuk menyaring artikel & aset digital tanpa pindah halaman.</p>
+                <p class="pt-2 text-xs leading-5 text-coc-text-tertiary">Klik kategori untuk menyaring artikel & aset digital tanpa pindah halaman.</p>
             </div>
         </aside>
 
@@ -175,11 +170,10 @@ const faqLd = {
                 featuredArticle &&
                     (() => {
                         const fCat = categories.find((c) => c.id === featuredArticle.data.category);
-                        const fTone: Tone = (fCat?.data.tone as Tone) || "yellow";
                         return (
                             <article data-home-featured data-animate class="grid gap-6 md:grid-cols-[minmax(0,1.22fr)_minmax(260px,0.9fr)] md:items-center lg:gap-8">
                                 <a
-                                    class="block overflow-hidden rounded-3xl bg-[#d9d9d9] transition hover:-translate-y-0.5"
+                                    class="block overflow-hidden rounded-3xl border border-coc-line bg-coc-line transition hover:-translate-y-0.5"
                                     href={`/posts/${featuredArticle.id}`}
                                     aria-label={`Baca artikel ${featuredArticle.data.title}`}
                                     title={featuredArticle.data.title}
@@ -209,7 +203,7 @@ const faqLd = {
                                     )}
                                 </a>
                                 <div class="flex flex-col items-start gap-4 md:gap-5">
-                                    <span class:list={["rounded-full px-3 py-1 text-xs leading-4 text-[#212121]", toneClass[fTone]]}>{fCat?.data.label || "Artikel"}</span>
+                                    <Badge tone={fCat?.data.tone}>{fCat?.data.label || "Artikel"}</Badge>
                                     <h2 class="font-coc-body text-2xl font-bold leading-8 text-coc-text lg:text-[32px] lg:leading-10">
                                         <a href={`/posts/${featuredArticle.id}`} class="hover:text-coc-accent">
                                             {featuredArticle.data.title}
@@ -217,7 +211,7 @@ const faqLd = {
                                     </h2>
                                     <p class="line-clamp-4 text-base leading-6 text-coc-muted">{featuredArticle.data.description}</p>
                                     {featuredArticle.data.publishDate && (
-                                        <p class="text-sm text-coc-muted-soft">
+                                        <p class="text-sm text-coc-text-tertiary">
                                             <time datetime={featuredArticle.data.publishDate.toISOString()}>{dateFormatter.format(featuredArticle.data.publishDate)}</time>
                                         </p>
                                     )}
@@ -242,11 +236,10 @@ const faqLd = {
                     {
                         gridArticles.map((article, i) => {
                             const gCat = categories.find((c) => c.id === article.data.category);
-                            const gTone: Tone = (gCat?.data.tone as Tone) || "yellow";
                             return (
                                 <article data-animate class="flex flex-col items-start gap-5 transition hover:-translate-y-0.5" style={`--d:${(i % 4) * 70}ms`}>
                                     <a
-                                        class="flex aspect-391/249 w-full items-center justify-center overflow-hidden rounded-3xl bg-[#d9d9d9] text-[#aaa]"
+                                        class="flex aspect-391/249 w-full items-center justify-center overflow-hidden rounded-3xl border border-coc-line bg-coc-line text-coc-muted-soft"
                                         href={`/posts/${article.id}`}
                                         aria-label={`Baca artikel ${article.data.title}`}
                                         title={article.data.title}
@@ -267,15 +260,15 @@ const faqLd = {
                                         )}
                                     </a>
                                     <div class="flex flex-col items-start gap-3">
-                                        <span class:list={["rounded-full px-3 py-1 text-xs leading-4 text-[#212121]", toneClass[gTone]]}>{gCat?.data.label || "Artikel"}</span>
-                                        <h3 class="text-xl font-bold leading-7 text-coc-text sm:text-2xl sm:leading-8">
+                                        <Badge tone={gCat?.data.tone}>{gCat?.data.label || "Artikel"}</Badge>
+                                        <h3 class="text-xl font-bold leading-7 text-coc-text">
                                             <a href={`/posts/${article.id}`} class="hover:text-coc-accent">
                                                 {article.data.title}
                                             </a>
                                         </h3>
                                         {article.data.description && <p class="line-clamp-2 text-base leading-6 text-coc-muted">{article.data.description}</p>}
                                         {article.data.publishDate && (
-                                            <span class="text-xs text-coc-muted-soft">
+                                            <span class="text-xs text-coc-text-tertiary">
                                                 <time datetime={article.data.publishDate.toISOString()}>{dateFormatter.format(article.data.publishDate)}</time>
                                             </span>
                                         )}

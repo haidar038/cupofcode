@@ -4,12 +4,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import { SITE_TITLE } from "../../consts";
-import { Download, ImageIcon } from "@lucide/astro";
+import { ArrowRight, ImageIcon } from "@lucide/astro";
 import SearchBar from "../../components/ui/SearchBar.tsx";
 import BackToTop from "../../components/ui/BackToTop.tsx";
 import ScrollAnimations from "../../components/ScrollAnimations.astro";
 import Pagination from "../../components/Pagination.astro";
 import SkeletonCard from "../../components/ui/SkeletonCard.astro";
+import Badge from "../../components/ui/Badge.astro";
+import { ASSET_TYPE_TONES } from "../../lib/badges";
 import { gridFillers } from "../../lib/grid";
 import { LISTING_PAGE_SIZE as ASSETS_PER_PAGE, listingHref, totalPages as countPages } from "../../lib/pagination";
 
@@ -29,12 +31,6 @@ const typeLabels: Record<string, string> = {
     component: "UI Component",
     prompt: "AI Prompt",
     skill: "AI Skills",
-};
-
-const typeIcons: Record<string, string> = {
-    component: "bg-blue-50 text-blue-700 border-blue-200",
-    prompt: "bg-purple-50 text-purple-700 border-purple-200",
-    skill: "bg-green-50 text-green-700 border-green-200",
 };
 
 const searchItems = sortedAssets.map((a) => ({
@@ -63,15 +59,16 @@ const searchItems = sortedAssets.map((a) => ({
     {
         sortedAssets.length > 0 ? (
             <div class="mx-auto max-w-6xl pb-18">
+                <h2 class="sr-only">Daftar aset digital</h2>
                 <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     {pageAssets.map((asset, i) => (
                         <a
                             data-animate
                             href={`/assets/${asset.id}`}
-                            class="group flex h-full flex-col overflow-hidden rounded-2xl border border-coc-line bg-coc-surface transition-all duration-300 hover:scale-[1.01]"
+                            class="group flex h-full flex-col overflow-hidden rounded-3xl border border-coc-line bg-coc-surface transition-all duration-300 hover:scale-[1.01]"
                             style={`--d:${(i % 6) * 60}ms`}
                         >
-                            <div class="relative aspect-391/249 w-full overflow-hidden bg-[#d9d9d9]">
+                            <div class="relative aspect-391/249 w-full overflow-hidden bg-coc-line">
                                 {asset.data.featured_image ? (
                                     <Image
                                         src={asset.data.featured_image}
@@ -84,35 +81,28 @@ const searchItems = sortedAssets.map((a) => ({
                                         loading="lazy"
                                     />
                                 ) : (
-                                    <div class="flex h-full w-full items-center justify-center text-[#aaa]">
+                                    <div class="flex h-full w-full items-center justify-center text-coc-muted-soft">
                                         <ImageIcon width="64" height="64" stroke-width="1.8" />
                                     </div>
                                 )}
                             </div>
                             <div class="flex grow flex-col p-6">
                                 <div class="mb-3">
-                                    <span
-                                        class:list={[
-                                            "inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold",
-                                            typeIcons[asset.data.type] || "border-gray-200 bg-gray-50 text-gray-700",
-                                        ]}
-                                    >
-                                        {typeLabels[asset.data.type] || asset.data.type}
-                                    </span>
+                                    <Badge tone={ASSET_TYPE_TONES[asset.data.type]}>{typeLabels[asset.data.type] || asset.data.type}</Badge>
                                 </div>
-                                <h3 class="mb-2 text-xl font-bold leading-snug text-coc-text transition-colors group-hover:text-coc-accent">{asset.data.title}</h3>
+                                <h3 class="mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent">{asset.data.title}</h3>
                                 <p class="mb-6 line-clamp-2 grow text-sm text-coc-muted">{asset.data.description}</p>
                                 <div class="mt-auto flex items-center justify-between border-t border-coc-line pt-4">
-                                    <span class="text-sm font-bold text-green-600">{asset.data.isFree ? "Gratis" : "Premium"}</span>
-                                    <span class="flex size-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 transition-colors group-hover:bg-coc-accent group-hover:text-white">
-                                        <Download width="18" height="18" />
+                                    <span class="text-sm font-bold text-coc-success">{asset.data.isFree ? "Gratis" : "Premium"}</span>
+                                    <span class="flex size-8 items-center justify-center rounded-full bg-coc-bg text-coc-text-tertiary transition-colors group-hover:bg-coc-accent group-hover:text-coc-text">
+                                        <ArrowRight width="18" height="18" aria-hidden="true" />
                                     </span>
                                 </div>
                             </div>
                         </a>
                     ))}
                     {gridFillers(pageAssets.length).map((filler, i) => (
-                        <SkeletonCard {...filler} rounded="2xl" delay={((pageAssets.length + i) % 6) * 60} />
+                        <SkeletonCard {...filler} delay={((pageAssets.length + i) % 6) * 60} />
                     ))}
                 </div>
 
