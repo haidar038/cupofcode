@@ -96,9 +96,9 @@ const typeLabels: Record<string, string> = {
 };
 
 const downloadLabels: Record<string, string> = {
-  component: "Download Source Code",
-  prompt: "Download Prompt",
-  skill: "Download Skill",
+  component: "Unduh Source Code",
+  prompt: "Unduh Prompt",
+  skill: "Unduh Skill",
 };
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://cupofcode.cc";
@@ -245,7 +245,7 @@ const assetLd = {
             class="download-trigger group mb-6 flex w-full items-center justify-center rounded-xl bg-coc-dark py-4 font-bold text-white transition-all duration-300 hover:bg-black"
           >
             <Download width="20" height="20" class="mr-2 group-hover:animate-bounce" />
-            {downloadLabels[asset.data.type] ?? "Download"}
+            {downloadLabels[asset.data.type] ?? "Unduh"}
           </a>
         ) : (
           <button
@@ -253,7 +253,7 @@ const assetLd = {
             class="group mb-6 flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-gray-300 py-4 font-bold text-gray-500"
           >
             <Download width="20" height="20" class="mr-2" />
-            Coming Soon
+            Segera Hadir
           </button>
         )}
 

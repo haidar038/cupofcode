@@ -62,7 +62,7 @@ export function buildWebsiteSchemas() {
       name: "Cup of Code",
       url: absoluteUrl("/"),
       description:
-        "Publication dan resource gratis tentang software development, UI/UX design, dan AI-assisted development.",
+        "Publikasi dan sumber belajar gratis tentang software development, UI/UX design, dan AI-assisted development.",
       logo: {
         "@type": "ImageObject",
         url: absoluteUrl("/favicon.svg"),

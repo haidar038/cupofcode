@@ -1,6 +1,6 @@
 # Cup of Code
 
-> Publication dan resource gratis berbahasa Indonesia tentang software development, UI/UX design, dan AI-assisted development. Berisi tutorial langkah demi langkah, tips & trik, code snippets siap pakai, serta aset digital gratis (UI components, prompt AI, skills) untuk developer dan pembelajar.
+> Publikasi dan sumber belajar gratis berbahasa Indonesia tentang software development, UI/UX design, dan AI-assisted development. Berisi tutorial langkah demi langkah, tips & trik, code snippets siap pakai, serta aset digital gratis (UI components, prompt AI, skills) untuk developer dan pembelajar.
 
 Situs ini dikelola oleh Haidar (founder, software developer, dan UI/UX designer). Semua materi bisa dibaca tanpa registrasi. Bahasa konten: Indonesia.
 
