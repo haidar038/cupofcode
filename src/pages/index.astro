@@ -205,7 +205,7 @@ const faqLd = {
                                 <div class="flex flex-col items-start gap-4 md:gap-5">
                                     <Badge tone={fCat?.data.tone}>{fCat?.data.label || "Artikel"}</Badge>
                                     <h2 class="font-coc-body text-2xl font-bold leading-8 text-coc-text lg:text-[32px] lg:leading-10">
-                                        <a href={`/posts/${featuredArticle.id}`} class="hover:text-coc-accent">
+                                        <a href={`/posts/${featuredArticle.id}`} class="hover:text-coc-accent-text">
                                             {featuredArticle.data.title}
                                         </a>
                                     </h2>
@@ -226,7 +226,7 @@ const faqLd = {
                     Menampilkan <b class="text-coc-text" data-filter-count>0</b> hasil untuk <b class="text-coc-text" data-filter-name></b>
                 </p>
                 <div class="flex shrink-0 items-center gap-4">
-                    <a href="/assets" class="hidden text-sm font-semibold text-coc-accent transition-colors hover:text-coc-text" data-filter-assets-link> Lihat halaman Aset Digital &rarr; </a>
+                    <a href="/assets" class="hidden text-sm font-semibold text-coc-accent-text transition-colors hover:text-coc-text" data-filter-assets-link> Lihat halaman Aset Digital &rarr; </a>
                     <button type="button" data-filter-reset class="text-sm font-semibold text-coc-muted transition-colors hover:text-coc-text"> Reset filter </button>
                 </div>
             </div>
@@ -262,7 +262,7 @@ const faqLd = {
                                     <div class="flex flex-col items-start gap-3">
                                         <Badge tone={gCat?.data.tone}>{gCat?.data.label || "Artikel"}</Badge>
                                         <h3 class="text-xl font-bold leading-7 text-coc-text">
-                                            <a href={`/posts/${article.id}`} class="hover:text-coc-accent">
+                                            <a href={`/posts/${article.id}`} class="hover:text-coc-accent-text">
                                                 {article.data.title}
                                             </a>
                                         </h3>
@@ -308,9 +308,9 @@ const faqLd = {
                     prompt AI, sampai AI skills yang bisa langsung diunduh dan dicoba.
                 </p>
                 <p>
-                    Baru di sini? Mulai dari kategori <a class="font-semibold text-coc-accent transition-colors hover:text-coc-text hover:underline" href="/posts/tutorial">Tutorial</a> untuk panduan lengkap
-                    atau <a class="font-semibold text-coc-accent transition-colors hover:text-coc-text hover:underline" href="/posts/tips-trik">Tips &amp; Trik</a> untuk solusi cepat. Pakai pencarian untuk
-                    menemukan topik tertentu, atau langsung ke <a class="font-semibold text-coc-accent transition-colors hover:text-coc-text hover:underline" href="/assets">Aset Digital</a> untuk mengambil
+                    Baru di sini? Mulai dari kategori <a class="font-semibold text-coc-accent-text transition-colors hover:text-coc-text hover:underline" href="/posts/tutorial">Tutorial</a> untuk panduan lengkap
+                    atau <a class="font-semibold text-coc-accent-text transition-colors hover:text-coc-text hover:underline" href="/posts/tips-trik">Tips &amp; Trik</a> untuk solusi cepat. Pakai pencarian untuk
+                    menemukan topik tertentu, atau langsung ke <a class="font-semibold text-coc-accent-text transition-colors hover:text-coc-text hover:underline" href="/assets">Aset Digital</a> untuk mengambil
                     aset siap pakai. Artikel baru terbit berkala, daftar newsletter di bagian bawah halaman ini biar gak ketinggalan update.
                 </p>
             </div>
@@ -320,7 +320,7 @@ const faqLd = {
             <div class="mt-6 flex items-center gap-3 border-t border-coc-line pt-6">
                 <Image src={AuthorEmblem} alt="" width={40} height={40} loading="lazy" class="size-10 shrink-0 rounded-full" />
                 <p class="text-sm leading-6 text-coc-muted">
-                    Artikel di situs ini ditulis dan ditinjau oleh <a class="font-semibold text-coc-text transition-colors hover:text-coc-accent hover:underline" href="/about#author">Haidar</a> — founder
+                    Artikel di situs ini ditulis dan ditinjau oleh <a class="font-semibold text-coc-text transition-colors hover:text-coc-accent-text hover:underline" href="/about#author">Haidar</a> — founder
                     Cup of Code, software developer, dan UI/UX designer.
                 </p>
             </div>

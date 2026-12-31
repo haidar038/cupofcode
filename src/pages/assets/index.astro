@@ -90,7 +90,7 @@ const searchItems = sortedAssets.map((a) => ({
                                 <div class="mb-3">
                                     <Badge tone={ASSET_TYPE_TONES[asset.data.type]}>{typeLabels[asset.data.type] || asset.data.type}</Badge>
                                 </div>
-                                <h3 class="mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent">{asset.data.title}</h3>
+                                <h3 class="mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent-text">{asset.data.title}</h3>
                                 <p class="mb-6 line-clamp-2 grow text-sm text-coc-muted">{asset.data.description}</p>
                                 <div class="mt-auto flex items-center justify-between border-t border-coc-line pt-4">
                                     <span class="text-sm font-bold text-coc-success">{asset.data.isFree ? "Gratis" : "Premium"}</span>

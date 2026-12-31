@@ -61,7 +61,7 @@ export default function MobileNav() {
                 onClick={() => setOpen(false)}
                 className={`rounded-xl px-5 py-4 text-lg font-medium transition-colors ${
                   isActive(item.href)
-                    ? "bg-[#ffbb000a] text-coc-accent font-bold"
+                    ? "bg-[#ffbb000a] text-coc-accent-text font-bold shadow-[inset_4px_0_0_var(--color-accent)]"
                     : "text-coc-muted hover:bg-coc-surface hover:text-coc-text"
                 }`}
               >

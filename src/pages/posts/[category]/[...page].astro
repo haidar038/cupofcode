@@ -150,7 +150,7 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
                                 )}
                             </div>
                             <div>
-                                <h3 class="mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent">{post.data.title}</h3>
+                                <h3 class="mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent-text">{post.data.title}</h3>
                                 {post.data.description && <p class="mb-6 line-clamp-2 text-sm text-coc-muted">{post.data.description}</p>}
                                 <div class="flex items-center gap-2">
                                     <span class="text-xs text-coc-text-tertiary">{post.data.publishDate ? dateFormatter.format(post.data.publishDate) : ""}</span>

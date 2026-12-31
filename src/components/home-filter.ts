@@ -73,7 +73,7 @@ function postCard(item: CatalogItem): HTMLElement {
   const body = el<HTMLElement>("div", "flex flex-col items-start gap-3");
   body.appendChild(badge(item.badge ?? "Artikel", item.tone));
   const h3 = el<HTMLElement>("h3", "text-xl font-bold leading-7 text-coc-text");
-  h3.appendChild(link(item.url, "hover:text-coc-accent", [document.createTextNode(item.title)]));
+  h3.appendChild(link(item.url, "hover:text-coc-accent-text", [document.createTextNode(item.title)]));
   body.appendChild(h3);
   if (item.description) {
     body.appendChild(el<HTMLElement>("p", "line-clamp-2 text-base leading-6 text-coc-muted", item.description));
@@ -94,7 +94,7 @@ function assetCard(item: CatalogItem): HTMLElement {
   const tag = badge(item.badge ?? "", item.tone);
   tag.classList.add("mb-4");
   body.appendChild(tag);
-  const h3 = el<HTMLElement>("h3", "mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent");
+  const h3 = el<HTMLElement>("h3", "mb-2 text-xl font-bold leading-7 text-coc-text transition-colors group-hover:text-coc-accent-text");
   h3.appendChild(link(item.url, "", [document.createTextNode(item.title)]));
   body.appendChild(h3);
   if (item.description) {

@@ -12,8 +12,11 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
 <a
   href={href}
   class:list={[
-    "inline-block whitespace-nowrap rounded-lg px-2 py-2 text-base font-medium lg:px-4 text-[#4a4a4a] no-underline transition-colors duration-160 hover:text-coc-accent",
-    { "text-coc-accent font-bold": isActive },
+    "inline-block whitespace-nowrap rounded-lg px-2 py-2 text-base font-medium lg:px-4 transition-colors duration-160 hover:text-coc-accent-text",
+    // Aktif: teks amber gelap (lolos AA) + garis bawah kuning merek sebagai indikator.
+    isActive
+      ? "text-coc-accent-text font-bold underline decoration-coc-accent decoration-3 underline-offset-8"
+      : "text-[#4a4a4a] no-underline",
     className,
   ]}
   {...props}
