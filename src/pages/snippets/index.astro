@@ -10,7 +10,9 @@ import BackToTop from "../../components/ui/BackToTop.tsx";
 import ScrollAnimations from "../../components/ScrollAnimations.astro";
 import Pagination from "../../components/Pagination.astro";
 import SkeletonCard from "../../components/ui/SkeletonCard.astro";
+import CodePreview from "../../components/ui/CodePreview.astro";
 import { gridFillers } from "../../lib/grid";
+import { normalizeBodyHeadings, splitBody, type CodeSegment } from "../../lib/markdown";
 import { LISTING_PAGE_SIZE as SNIPPETS_PER_PAGE, listingHref, totalPages as countPages } from "../../lib/pagination";
 
 interface Props {
@@ -24,6 +26,9 @@ const sortedSnippets = [...snippets].sort((a, b) => a.data.title.localeCompare(b
 const totalPages = countPages(sortedSnippets.length, SNIPPETS_PER_PAGE);
 const page = Math.min(Math.max(Astro.props.page ?? 1, 1), totalPages);
 const pageSnippets = sortedSnippets.slice((page - 1) * SNIPPETS_PER_PAGE, page * SNIPPETS_PER_PAGE);
+
+/** First fenced code block of a snippet, shown as the card preview when it has no featured_image. */
+const firstCodeBlock = (body?: string) => splitBody(normalizeBodyHeadings(body || "")).find((segment): segment is CodeSegment => segment.type === "code" && segment.code.trim() !== "");
 
 const langColors: Record<string, string> = {
     typescript: "border-blue-200 bg-blue-50 text-blue-700",
@@ -57,7 +62,9 @@ const searchItems = sortedSnippets.map((s) => ({
         sortedSnippets.length > 0 ? (
             <div class="mx-auto max-w-7xl pb-18">
                 <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                    {pageSnippets.map((snippet, i) => (
+                    {pageSnippets.map((snippet, i) => {
+                        const preview = snippet.data.featured_image ? undefined : firstCodeBlock(snippet.body);
+                        return (
                         <a
                             data-animate
                             href={`/snippets/${snippet.id}`}
@@ -76,6 +83,8 @@ const searchItems = sortedSnippets.map((s) => ({
                                         class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                         loading="lazy"
                                     />
+                                ) : preview ? (
+                                    <CodePreview code={preview.code} language={preview.lang} />
                                 ) : (
                                     <div class="flex h-full w-full items-center justify-center text-[#aaa]">
                                         <ImageIcon width="64" height="64" stroke-width="1.8" />
@@ -102,7 +111,8 @@ const searchItems = sortedSnippets.map((s) => ({
                                 </div>
                             </div>
                         </a>
-                    ))}
+                        );
+                    })}
                     {gridFillers(pageSnippets.length).map((filler, i) => (
                         <SkeletonCard {...filler} delay={((pageSnippets.length + i) % 6) * 60} />
                     ))}

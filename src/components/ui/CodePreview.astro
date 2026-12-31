@@ -1,0 +1,122 @@
+---
+/**
+ * Pratinjau kode dekoratif untuk area gambar kartu snippet yang tidak punya
+ * featured_image: beberapa baris pertama blok kode, di-highlight saat build
+ * (Shiki, lihat src/lib/highlight.ts) dengan palet yang sama seperti
+ * CodeBlock.astro. aria-hidden dan tanpa elemen fokus, jadi nama aksesibel
+ * link kartu tetap dari judul dan deskripsinya.
+ */
+import { highlightCodeLines } from "../../lib/highlight";
+
+interface Props {
+    code: string;
+    language?: string;
+}
+
+const PREVIEW_LINES = 10;
+
+const { code, language = "" } = Astro.props;
+const lines = code.replace(/\n$/, "").split("\n").slice(0, PREVIEW_LINES);
+// Highlight the whole block so multi-line tokens (doc comments, template
+// strings) keep the right colors, then keep only the preview lines.
+const highlighted = await highlightCodeLines(code, language || "text");
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Built as one HTML string (like CodeBlock.astro) so the formatter cannot add
+// whitespace text nodes between the lines inside <pre>.
+const linesHtml = lines
+    .map((line, i) => {
+        const text = highlighted?.[i] ?? (line === "" ? " " : escape(line));
+        return `<div class="code-preview__line"><span class="code-preview__no">${i + 1}</span><span class="code-preview__text">${text}</span></div>`;
+    })
+    .join("");
+---
+
+<div class="code-preview" aria-hidden="true">
+    <div class="code-preview__header">
+        <span class="code-preview__dots"><i></i><i></i><i></i></span>
+        <span class="code-preview__lang">{language || "text"}</span>
+    </div>
+    <pre class="code-preview__pre"><code set:html={linesHtml} /></pre>
+</div>
+
+<style is:global>
+    /* Same one-dark-pro palette as .code-viewer in CodeBlock.astro. Global
+     because the lines are injected with set:html (no scope attribute). */
+    .code-preview {
+        position: relative;
+        display: flex;
+        height: 100%;
+        width: 100%;
+        flex-direction: column;
+        overflow: hidden;
+        background: #282c34;
+        user-select: none;
+        pointer-events: none;
+    }
+    .code-preview::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 45%;
+        background: linear-gradient(to bottom, rgba(40, 44, 52, 0), #282c34);
+    }
+    .code-preview__header {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 0.9rem;
+        background: #21252b;
+        border-bottom: 1px solid #2c313a;
+    }
+    .code-preview__dots {
+        display: inline-flex;
+        gap: 0.35rem;
+    }
+    .code-preview__dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+    }
+    .code-preview__dots i:nth-child(1) {
+        background: #ff5f57;
+    }
+    .code-preview__dots i:nth-child(2) {
+        background: #febc2e;
+    }
+    .code-preview__dots i:nth-child(3) {
+        background: #28c840;
+    }
+    .code-preview__lang {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.68rem;
+        font-weight: 600;
+        text-transform: lowercase;
+        color: #9aa0ab;
+    }
+    .code-preview__pre {
+        margin: 0;
+        padding: 0.6rem 0;
+        overflow: hidden;
+        background: transparent;
+    }
+    .code-preview__pre code {
+        display: block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.72rem;
+        line-height: 1.65;
+        color: #abb2bf;
+    }
+    .code-preview__line {
+        display: flex;
+    }
+    .code-preview__no {
+        flex: 0 0 2.25rem;
+        padding-right: 0.75rem;
+        text-align: right;
+        color: #555a64;
+    }
+    .code-preview__text {
+        white-space: pre;
+    }
+</style>
