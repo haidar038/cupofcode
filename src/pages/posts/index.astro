@@ -95,7 +95,8 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
                                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                         densities={[1, 2]}
                                         class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        loading="lazy"
+                                        loading={i === 0 ? "eager" : "lazy"}
+                                        fetchpriority={i === 0 ? "high" : undefined}
                                     />
                                 ) : (
                                     <div class="flex h-full w-full items-center justify-center text-coc-muted-soft">

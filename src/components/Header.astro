@@ -19,7 +19,7 @@ import MobileNav from "./ui/MobileNav.tsx";
             </div>
         </div>
         <div class="flex items-center gap-3 md:hidden">
-            <MobileNav client:load />
+            <MobileNav client:media="(max-width: 767px)" />
         </div>
     </nav>
 </header>
