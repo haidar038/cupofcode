@@ -1,4 +1,5 @@
 ---
+export const prerender = true;
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
@@ -11,30 +12,26 @@ import Pagination from "../../components/Pagination.astro";
 import CategoryFilter from "../../components/CategoryFilter.astro";
 import SkeletonCard from "../../components/ui/SkeletonCard.astro";
 import { gridFillers } from "../../lib/grid";
+import { LISTING_PAGE_SIZE as POSTS_PER_PAGE, totalPages as countPages } from "../../lib/pagination";
 
-const POSTS_PER_PAGE = 6;
-
-const posts = await getCollection("posts");
-const categories = await getCollection("categories");
-const cat = Astro.url.searchParams.get("cat");
-
-// "Aset Digital" is a content-type, not a post category — route it to /assets.
-if (cat === "aset-digital") {
-    return Astro.redirect("/assets");
+interface Props {
+    /** Diisi oleh ./page/[page].astro untuk /posts/page/2, /posts/page/3, … */
+    page?: number;
 }
 
-const selectedCategory = cat ? categories.find((c) => c.id === cat) : undefined;
+// Prerendered: filter kategori ada di /posts/<kategori>, halaman 2+ di
+// /posts/page/<n>. URL lama `?cat=` / `?page=` di-301 lewat vercel.json.
+const posts = await getCollection("posts");
+const categories = await getCollection("categories");
 
-const filteredPosts = cat ? posts.filter((p) => p.data.category === cat) : posts;
-const sortedPosts = [...filteredPosts].sort((a, b) => {
+const sortedPosts = [...posts].sort((a, b) => {
     const da = a.data.publishDate?.getTime() ?? 0;
     const db = b.data.publishDate?.getTime() ?? 0;
     return db - da;
 });
 
-const totalPages = Math.max(1, Math.ceil(sortedPosts.length / POSTS_PER_PAGE));
-const rawPage = Number.parseInt(Astro.url.searchParams.get("page") ?? "1", 10);
-const page = Number.isNaN(rawPage) ? 1 : Math.min(Math.max(rawPage, 1), totalPages);
+const totalPages = countPages(sortedPosts.length, POSTS_PER_PAGE);
+const page = Math.min(Math.max(Astro.props.page ?? 1, 1), totalPages);
 const pagePosts = sortedPosts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
 
 const categoryLabel = new Map<string, string>();
@@ -55,19 +52,15 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
 ---
 
 <BaseLayout
-    title={`${selectedCategory ? selectedCategory.data.label + " — " : "Semua Artikel"} | ${SITE_TITLE}`}
-    description={selectedCategory?.data.description ?? "Daftar semua artikel Cup of Code tentang coding, web development, UI/UX, dan AI."}
-    robots={cat || page > 1 ? "noindex,follow" : undefined}
+    title={`Semua Artikel | ${SITE_TITLE}`}
+    description="Daftar semua artikel Cup of Code tentang coding, web development, UI/UX, dan AI."
+    robots={page > 1 ? "noindex,follow" : undefined}
 >
     <header class="mx-auto mb-8 flex max-w-3xl flex-col items-center text-center">
-        <p class="mb-6 inline-block rounded-full bg-coc-tag-yellow px-3 py-1 text-xs font-semibold text-[#212121]">
-            {cat ? "Kategori" : "Jelajahi"}
-        </p>
-        <h1 class="mb-3 font-coc-display text-4xl leading-tight tracking-tight text-coc-text md:text-5xl">
-            {selectedCategory ? selectedCategory.data.label : "Semua Artikel"}
-        </h1>
+        <p class="mb-6 inline-block rounded-full bg-coc-tag-yellow px-3 py-1 text-xs font-semibold text-[#212121]">Jelajahi</p>
+        <h1 class="mb-3 font-coc-display text-4xl leading-tight tracking-tight text-coc-text md:text-5xl">Semua Artikel</h1>
         <p class="mx-auto max-w-2xl text-base leading-relaxed text-coc-muted md:text-lg">
-            {selectedCategory?.data.description ?? "Koleksi tutorial, tips & trik, dan panduan untuk membantu perjalanan coding kamu."}
+            Koleksi tutorial, tips & trik, dan panduan untuk membantu perjalanan coding kamu.
         </p>
     </header>
 
@@ -75,13 +68,11 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
         <SearchBar items={searchItems} placeholder="Cari artikel..." client:idle />
     </div>
 
-    <CategoryFilter categories={filterCategories} active={cat ?? undefined} basePath="/posts" linkFor={(id) => `/posts/${id}`} />
+    <CategoryFilter categories={filterCategories} basePath="/posts" linkFor={(id) => `/posts/${id}`} />
     {
         sortedPosts.length > 0 ? (
             <section class="mx-auto max-w-7xl pb-18" aria-labelledby="posts-list">
-                <h2 id="posts-list" class="sr-only">
-                    {selectedCategory ? `Artikel dalam kategori ${selectedCategory.data.label}` : "Daftar artikel"}
-                </h2>
+                <h2 id="posts-list" class="sr-only">Daftar artikel</h2>
                 <div class="grid grid-cols-1 gap-y-14 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
                     {pagePosts.map((post, i) => (
                         <a data-animate={i < 3 ? undefined : ""} href={`/posts/${post.id}`} class="group block overflow-hidden transition-all duration-300" style={`--d:${(i % 6) * 60}ms`}>
@@ -126,14 +117,11 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
                     ))}
                 </div>
 
-                <Pagination page={page} totalPages={totalPages} basePath="/posts" query={cat ? { cat } : {}} />
+                <Pagination page={page} totalPages={totalPages} basePath="/posts" hrefFor={(p) => (p > 1 ? `/posts/page/${p}` : "/posts")} />
             </section>
         ) : (
             <div class="flex flex-col items-center justify-center py-20 text-center">
-                <p class="text-lg text-coc-muted">Belum ada artikel untuk kategori ini.</p>
-                <a href="/posts" class="mt-4 inline-flex items-center rounded-full bg-coc-dark px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-black">
-                    Lihat Semua Artikel
-                </a>
+                <p class="text-lg text-coc-muted">Belum ada artikel tersedia.</p>
             </div>
         )
     }

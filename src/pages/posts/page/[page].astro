@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import { extraPages } from "../../../lib/pagination";
+import PostsIndex from "../index.astro";
+
+export const prerender = true;
+
+// /posts/page/2, /posts/page/3, … (halaman 1 = /posts). Segmen `page` dipakai
+// karena /posts/<x> sudah milik kategori ([category]/[...page].astro) dan
+// artikel ([...slug].astro); kategori `page` atau slug `page/…` akan bentrok.
+export const getStaticPaths = (async () => {
+    const [posts, categories] = await Promise.all([getCollection("posts"), getCollection("categories")]);
+    const clash = [...categories.map((c) => c.id), ...posts.map((p) => p.id)].find((id) => id === "page" || id.startsWith("page/"));
+    if (clash) {
+        throw new Error(`[posts] id "${clash}" bentrok dengan pagination /posts/page/<n>.`);
+    }
+    return extraPages(posts.length).map((page) => ({ params: { page: String(page) }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<PostsIndex page={page} />
