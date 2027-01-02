@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import type { ImageMetadata } from "astro";
+import { Font } from "astro:assets";
 import { DEFAULT_OG_IMAGE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, SITE_URL, SITE_TITLE, TWITTER_HANDLE } from "../consts";
 import { canonicalPath } from "../lib/seo";
 
@@ -67,18 +68,11 @@ const gaId = import.meta.env.PUBLIC_GA_ID;
 <!-- Google Search Console Verification -->
 {import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION} />}
 
-<!-- Web Fonts: preconnect + preload + stylesheet. Di-emit via set:html agar
-     "&" pada URL tidak ter-escape jadi "&amp;" — beberapa tool audit memecah
-     href mentah per "&" sehingga membaca parameter "amp;display" dan
-     menganggap display=swap hilang. -->
-<Fragment
-    set:html={[
-        '<link rel="preconnect" href="https://fonts.googleapis.com" />',
-        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
-        '<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Inter:wght@400;500;600;700&display=swap" />',
-        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Inter:wght@400;500;600;700&display=swap" />',
-    ].join("\n    ")}
-/>
+<!-- Web Fonts: self-host via Fonts API (astro.config.mjs). @font-face di-inline,
+     tanpa stylesheet pihak ketiga yang memblokir render. Preload hanya dua file
+     above the fold: Cal Sans (judul hero) dan Inter (teks isi). -->
+<Font cssVariable="--font-cal-sans" preload />
+<Font cssVariable="--font-inter" preload />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

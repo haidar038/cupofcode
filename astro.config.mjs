@@ -2,7 +2,7 @@
 
 import { readdirSync } from "node:fs";
 import sitemap from '@astrojs/sitemap';
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 import react from '@astrojs/react';
@@ -26,9 +26,54 @@ for (const entry of readContentEntries('./src/content/posts')) {
     if (lastmod) postLastmod.set(`/posts/${entry.id}`, lastmod);
 }
 
+// Subset latin Google Fonts (unicode-range sama dengan css2 Google).
+const latinUnicodeRange = [
+    'U+0000-00FF', 'U+0131', 'U+0152-0153', 'U+02BB-02BC', 'U+02C6', 'U+02DA', 'U+02DC', 'U+0304', 'U+0308',
+    'U+0329', 'U+2000-206F', 'U+20AC', 'U+2122', 'U+2191', 'U+2193', 'U+2212', 'U+2215', 'U+FEFF', 'U+FFFD',
+];
 // https://astro.build/config
 export default defineConfig({
     output: 'server',
+    // Font self-host (file woff2 latin dari Google Fonts, lisensi OFL di
+    // src/assets/fonts). Dipasang lewat <Font /> di BaseHead; hasil build ada di
+    // /_astro/fonts/ sehingga ikut Cache-Control immutable dari vercel.json.
+    fonts: [
+        {
+            provider: fontProviders.local(),
+            name: 'Cal Sans',
+            cssVariable: '--font-cal-sans',
+            fallbacks: ['system-ui', 'sans-serif'],
+            options: {
+                variants: [
+                    {
+                        src: ['./src/assets/fonts/cal-sans-latin-400.woff2'],
+                        weight: 400,
+                        style: 'normal',
+                        display: 'swap',
+                        unicodeRange: latinUnicodeRange,
+                    },
+                ],
+            },
+        },
+        {
+            provider: fontProviders.local(),
+            name: 'Inter',
+            cssVariable: '--font-inter',
+            fallbacks: ['Arial', 'sans-serif'],
+            options: {
+                variants: [
+                    {
+                        // Satu file variable untuk bobot 400–700 (sama seperti Google).
+                        src: ['./src/assets/fonts/inter-latin-wght.woff2'],
+                        weight: '400 700',
+                        style: 'normal',
+                        display: 'swap',
+                        unicodeRange: latinUnicodeRange,
+                    },
+                ],
+            },
+        },
+    ],
     // Google mengganti Gems dengan Skills (akun pribadi, Nov–Des 2026).
     // URL lama dipertahankan lewat 301 agar link luar & ranking ikut pindah.
     // /assets/gems/* ada di vercel.json: adapter Vercel tidak mengisi param

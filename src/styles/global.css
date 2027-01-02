@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Fonts (Cal Sans + Inter) loaded via <link rel="stylesheet"> di BaseHead.astro
-   untuk menghindari render-blocking CSS @import. */
+/* Fonts (Cal Sans + Inter) self-host lewat Fonts API (astro.config.mjs);
+   <Font /> di BaseHead.astro mendefinisikan --font-cal-sans dan --font-inter. */
 
 :root {
   /* Colors — Light */
@@ -28,8 +28,8 @@
   --color-overlay: rgba(0, 0, 0, 0.04);
 
   /* Typography */
-  --font-display: "Cal Sans", system-ui, sans-serif;
-  --font-body: "Inter", Arial, sans-serif;
+  --font-display: var(--font-cal-sans, "Cal Sans", system-ui, sans-serif);
+  --font-body: var(--font-inter, "Inter", Arial, sans-serif);
 
   /* Spacing Scale (4px base) */
   --space-1: 4px;
