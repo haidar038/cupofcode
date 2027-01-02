@@ -101,7 +101,9 @@ const faqLd = {
 ---
 
 <BaseLayout title={HOME_TITLE} description={SITE_DESCRIPTION}>
-    <link slot="head" rel="preload" as="image" href={AvatarSVG.src} fetchpriority="high" />
+    <!-- Avatar hanya tampil mulai breakpoint md (48rem = 768px), jadi preload
+         berprioritas tinggi dibatasi ke desktop lewat media. -->
+    <link slot="head" rel="preload" as="image" href={AvatarSVG.src} media="(min-width: 768px)" fetchpriority="high" />
     <section
         class="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(150px,240px)] lg:gap-12"
         aria-labelledby="hero-title"
@@ -134,14 +136,15 @@ const faqLd = {
         <div class="pointer-events-none justify-self-end self-start hidden md:block" aria-hidden="true">
             <!-- <img> polos (bukan astro:assets <Image>): SVG tidak butuh
                  transformasi, dan preload di head harus memakai URL yang sama
-                 persis dengan src final (Image menyalin file ke nama hash lain). -->
+                 persis dengan src final (Image menyalin file ke nama hash lain).
+                 Tanpa fetchpriority: di desktop prioritas tinggi datang dari
+                 preload ber-media, di mobile (hidden) gambar tidak diprioritaskan. -->
             <img
                 src={AvatarSVG.src}
                 alt=""
                 width="239"
                 height="329"
                 loading="eager"
-                fetchpriority="high"
                 class="h-auto w-30 max-w-none object-contain sm:w-38 md:w-48 lg:w-60"
             />
         </div>
