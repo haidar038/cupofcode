@@ -84,7 +84,7 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
                 </h2>
                 <div class="grid grid-cols-1 gap-y-14 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
                     {pagePosts.map((post, i) => (
-                        <a data-animate href={`/posts/${post.id}`} class="group block overflow-hidden transition-all duration-300" style={`--d:${(i % 6) * 60}ms`}>
+                        <a data-animate={i < 3 ? undefined : ""} href={`/posts/${post.id}`} class="group block overflow-hidden transition-all duration-300" style={`--d:${(i % 6) * 60}ms`}>
                             <div class="relative mb-6 aspect-391/249 w-full overflow-hidden rounded-3xl border border-coc-line bg-coc-line">
                                 {post.data.featured_image ? (
                                     <Image
@@ -122,7 +122,7 @@ const filterCategories = categories.filter((c) => c.id !== "aset-digital");
                         </a>
                     ))}
                     {gridFillers(pagePosts.length, { md: 2, lg: 3 }).map((filler, i) => (
-                        <SkeletonCard {...filler} variant="article" delay={((pagePosts.length + i) % 6) * 60} />
+                        <SkeletonCard {...filler} variant="article" delay={((pagePosts.length + i) % 6) * 60} animate={pagePosts.length + i >= 3} />
                     ))}
                 </div>
 

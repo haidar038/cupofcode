@@ -13,14 +13,16 @@ interface Props extends GridFiller {
     variant?: "card" | "article";
     /** Delay animasi masuk (ms), lanjutan dari urutan kartu asli. */
     delay?: number;
+    /** false untuk filler di baris pertama (above the fold): tampil tanpa menunggu JS. */
+    animate?: boolean;
 }
-const { sm, md, lg, variant = "card", delay = 0 } = Astro.props;
+const { sm, md, lg, variant = "card", delay = 0, animate = true } = Astro.props;
 const visibility = fillerVisibility({ sm, md, lg });
 ---
 {
     visibility && variant === "card" && (
         <div
-            data-animate
+            data-animate={animate ? "" : undefined}
             aria-hidden="true"
             class:list={["pointer-events-none hidden select-none flex-col overflow-hidden rounded-3xl border border-dashed border-coc-line bg-coc-surface/60", visibility]}
             style={`--d:${delay}ms`}
@@ -41,7 +43,7 @@ const visibility = fillerVisibility({ sm, md, lg });
 }
 {
     visibility && variant === "article" && (
-        <div data-animate aria-hidden="true" class:list={["pointer-events-none hidden select-none flex-col gap-5", visibility]} style={`--d:${delay}ms`}>
+        <div data-animate={animate ? "" : undefined} aria-hidden="true" class:list={["pointer-events-none hidden select-none flex-col gap-5", visibility]} style={`--d:${delay}ms`}>
             <div class="aspect-391/249 w-full rounded-3xl border border-dashed border-coc-line bg-coc-line/30" />
             <div class="flex flex-col gap-3">
                 <div class="h-6 w-3/4 rounded-md bg-coc-line/60" />

@@ -127,7 +127,8 @@ const jsonLd = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <Breadcrumb items={[{ label: "Artikel", href: "/posts" }, ...(category ? [{ label: category.data.label, href: `/posts/${post.data.category}` }] : []), { label: post.data.title }]} />
     <!-- Article header -->
-    <header class="mx-auto max-w-3xl justify-start items-center flex flex-col" data-animate="fade-up">
+    <!-- Header dan hero image above the fold: tanpa data-animate agar LCP tidak menunggu JS. -->
+    <header class="mx-auto max-w-3xl justify-start items-center flex flex-col">
         {
             category && (
                 <Badge tone={category.data.tone} class="mb-5 font-semibold">
@@ -171,7 +172,7 @@ const jsonLd = {
     </header>
 
     <!-- Hero image -->
-    <div class="mt-8" data-animate="scale" style="--d:120ms">
+    <div class="mt-8">
         {
             post.data.featured_image ? (
                 <Image src={post.data.featured_image} alt={post.data.title} width={1200} height={600} loading="eager" fetchpriority="high" class="aspect-2/1 w-full rounded-3xl object-cover" />

@@ -63,7 +63,7 @@ const searchItems = sortedAssets.map((a) => ({
                 <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     {pageAssets.map((asset, i) => (
                         <a
-                            data-animate
+                            data-animate={i < 3 ? undefined : ""}
                             href={`/assets/${asset.id}`}
                             class="group flex h-full flex-col overflow-hidden rounded-3xl border border-coc-line bg-coc-surface transition-all duration-300 hover:scale-[1.01]"
                             style={`--d:${(i % 6) * 60}ms`}
@@ -103,7 +103,7 @@ const searchItems = sortedAssets.map((a) => ({
                         </a>
                     ))}
                     {gridFillers(pageAssets.length).map((filler, i) => (
-                        <SkeletonCard {...filler} delay={((pageAssets.length + i) % 6) * 60} />
+                        <SkeletonCard {...filler} delay={((pageAssets.length + i) % 6) * 60} animate={pageAssets.length + i >= 3} />
                     ))}
                 </div>
 

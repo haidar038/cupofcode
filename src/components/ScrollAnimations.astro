@@ -22,34 +22,38 @@
     document.addEventListener("astro:page-load", init);
 </script>
 
-<style>
-    [data-animate] {
+<!-- Global: elemen [data-animate] ada di halaman pemanggil, bukan di komponen
+     ini (style scoped tidak akan pernah cocok). Disembunyikan hanya bila
+     <html> punya class js-anim (diset inline script di BaseHead), jadi tanpa
+     JS semua konten tetap terlihat. Konten above-the-fold sengaja tanpa
+     data-animate agar LCP tidak menunggu JS. -->
+<style is:global>
+    /* Variants: data-animate="fade-up" (default) | "fade" | "scale" | "slide-left".
+       Semua selector varian punya spesifisitas sama (0,2,0), jadi .is-visible
+       (0,3,0) selalu menang. */
+    .js-anim [data-animate] {
         opacity: 0;
+        transform: translateY(24px);
         transition:
             opacity 0.5s ease-out,
             transform 0.5s ease-out;
         transition-delay: var(--d, 0ms);
     }
-    /* Variants: data-animate="fade-up" (default) | "fade" | "scale" | "slide-left" */
-    [data-animate="fade-up"],
-    [data-animate]:not([data-animate="fade"]):not([data-animate="scale"]):not([data-animate="slide-left"]) {
-        transform: translateY(24px);
-    }
-    [data-animate="fade"] {
+    .js-anim [data-animate="fade"] {
         transform: none;
     }
-    [data-animate="scale"] {
+    .js-anim [data-animate="scale"] {
         transform: scale(0.96);
     }
-    [data-animate="slide-left"] {
+    .js-anim [data-animate="slide-left"] {
         transform: translateX(24px);
     }
-    [data-animate].is-visible {
+    .js-anim [data-animate].is-visible {
         opacity: 1;
         transform: none;
     }
     @media (prefers-reduced-motion: reduce) {
-        [data-animate] {
+        .js-anim [data-animate] {
             opacity: 1;
             transform: none;
             transition: none;

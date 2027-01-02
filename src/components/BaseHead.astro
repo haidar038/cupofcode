@@ -43,6 +43,17 @@ const gaId = import.meta.env.PUBLIC_GA_ID;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<!-- Animasi scroll sebagai progressive enhancement: CSS di ScrollAnimations
+     hanya menyembunyikan [data-animate] di bawah .js-anim. ClientRouter
+     mengganti atribut <html> dengan milik dokumen baru (tanpa class ini) dan
+     tidak menjalankan ulang script ini, jadi class dipasang lagi di after-swap. -->
+<script is:inline>
+    if ("IntersectionObserver" in window) {
+        const root = document.documentElement;
+        root.classList.add("js-anim");
+        document.addEventListener("astro:after-swap", () => root.classList.add("js-anim"));
+    }
+</script>
 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon/favicon-96x96.png" />
 <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />

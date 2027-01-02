@@ -62,7 +62,7 @@ const searchItems = sortedSnippets.map((s) => ({
                         const preview = snippet.data.featured_image ? undefined : firstCodeBlock(snippet.body);
                         return (
                         <a
-                            data-animate
+                            data-animate={i < 3 ? undefined : ""}
                             href={`/snippets/${snippet.id}`}
                             class="group flex flex-col rounded-3xl border border-coc-line bg-coc-surface transition-all duration-300 md:p-0 hover:scale-[1.01]"
                             style={`--d:${(i % 6) * 60}ms`}
@@ -106,7 +106,7 @@ const searchItems = sortedSnippets.map((s) => ({
                         );
                     })}
                     {gridFillers(pageSnippets.length).map((filler, i) => (
-                        <SkeletonCard {...filler} delay={((pageSnippets.length + i) % 6) * 60} />
+                        <SkeletonCard {...filler} delay={((pageSnippets.length + i) % 6) * 60} animate={pageSnippets.length + i >= 3} />
                     ))}
                 </div>
 
